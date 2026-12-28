@@ -40,25 +40,31 @@ textarea{resize:vertical}.two{display:grid;grid-template-columns:repeat(auto-fit
 .plan{background:var(--navy);color:#fff}.day{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #ffffff40}
 .day b{color:var(--sun);font-size:18px}.day small{font-size:14px;opacity:.85;display:block}
 progress{width:100%;height:12px;accent-color:var(--red)}[hidden]{display:none!important}
+.maker{grid-column:1/-1;border-top:1.5px solid var(--line);padding-top:12px}.maker>svg{display:block;position:sticky;top:8px;z-index:2;width:132px;height:auto;margin:0 auto 8px;background:#ffe6ad;border:2px solid #14264a;border-radius:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:2px 0 14px}.tiles button{padding:4px;font-size:13px;line-height:1.25;min-height:44px;border:1.5px solid var(--line);background:#fff6df;color:#14264a}.tiles svg{display:block;width:100%;height:auto}.tiles button[aria-pressed=true]{border:3px solid var(--red);background:#fff6df;color:#14264a}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}.dots button{width:44px;min-height:44px;padding:0;border:1.5px solid var(--line);border-radius:50%}.dots button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}.dots input{width:56px;padding:4px;margin:0}
+.stage{border:1.5px solid var(--line);border-radius:14px;padding:2px 12px;margin:10px 0}.stage .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:0 10px}.stage .one{border-top:1.5px solid var(--line);padding-top:8px;margin-top:6px}
 summary{cursor:pointer;min-height:44px;padding-top:8px;font-weight:500}
 @media(max-width:760px){.desk{grid-template-columns:minmax(0,1fr)}.day{grid-template-columns:minmax(0,1fr) auto}.day b{grid-column:1/-1}.phone{max-width:290px}}
 </style></head><body>
 <section class="band top"><div class="in desk">
 <div><h1>โรงงานคลิป 0%</h1><p>ใส่หัวข้อ แล้วได้บท แคปชัน และคลิปการ์ตูนแนวตั้งพร้อมลง Reels</p>
+<div id="inbox" class="me" hidden><b>รับงานวาดจากเว็บ</b><p class="hint">ถ้ากดสลับมาจากเว็บ แตะช่องนี้ค้างไว้แล้วเลือกวาง Claude จะเริ่มวาดเอง</p><textarea id="jobbox" rows="2" aria-label="วางงานจากเว็บ" placeholder="แตะค้างแล้ววางที่นี่"></textarea><div class="row"><button class="go" id="jobback" hidden>คัดลอกรูปกลับไปที่เว็บ</button></div><p class="msg" id="jobmsg" role="status"></p></div>
 <div id="gbox" hidden><label>Gemini API key ของคุณ<input id="gkey" type="password" autocomplete="off" placeholder="วางคีย์ที่นี่"></label><div class="row"><button class="go" id="gsave">บันทึกคีย์</button><button id="gdel">ลบคีย์</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">ขอคีย์ฟรีจาก Google</a></div><p class="msg" id="gmsg" role="status"></p></div>
 <div class="kinds" id="kinds"></div>
 <label>หัวข้อ หรือวางเนื้อหาทั้งเรื่องก็ได้<textarea id="topic" rows="4"></textarea></label>
 <div id="shopbox"><div class="two"><label>ชื่อร้าน<input id="shop"></label><label>เมนูเด็ด<input id="menu"></label><label>ราคา (บาท)<input id="price" inputmode="numeric"></label><label>พิกัด<input id="place"></label></div>
 <label class="chk"><input type="checkbox" id="joined">ร้านนี้ตกลงเข้าร่วมกับ 0% แล้ว</label></div>
 <h2 style="margin-top:14px">ตัวละครประจำเรื่อง</h2><p>ใส่รูปหน้าตัวละครหรือของที่อยากให้มี AI จะวาดเป็นการ์ตูนหน้าเดิมให้ทุกฉาก</p>
-<div id="cast"></div><div class="row"><button id="addwho">เพิ่มตัวละคร</button><button id="addwhat">เพิ่มสิ่งของ</button></div><p class="msg" id="castmsg" role="status"></p>
-<h2 style="margin-top:14px">พรอมต์เบื้องต้น</h2><label>คำสั่งวาดรูปที่ใช้กับทุกฉาก แก้ได้<textarea id="brush" rows="4" maxlength="1200"></textarea></label><div class="row"><button class="go" id="recast" hidden>วาดทุกฉากใหม่ตามพรอมต์</button><button id="unbrush" hidden>คืนพรอมต์เดิม</button></div><p class="msg" id="brushmsg" role="status">พรอมต์ของแต่ละฉากอยู่ในการ์ดฉากด้านล่าง</p>
+<div id="cast"></div><div class="row"><button id="addkit" class="hot">สร้างจากชุดตัวละคร ไม่ใช้โควตา</button><button id="addwho">เพิ่มตัวละคร</button><button id="addwhat">เพิ่มสิ่งของ</button></div><p class="msg" id="castmsg" role="status"></p>
+<h2 style="margin-top:14px">พรอมต์เบื้องต้น</h2><label>คำสั่งวาดรูปที่ใช้กับทุกฉาก แก้ได้<textarea id="brush" rows="4" maxlength="1200"></textarea></label><label id="artistbox">ให้ใครวาดการ์ตูน<select id="artist"><option value="gemini">Gemini วาดในหน้านี้ ใช้โควตาฟรี</option><option value="claude">Claude วาดแทน ใช้แพ็กเกจ Claude ของคุณ</option><option value="kit">ชุดตัวละครในแอป ไม่ใช้โควตา</option></select></label><div class="row"><button class="go" id="recast" hidden>วาดทุกฉากใหม่ตามพรอมต์</button><button id="unbrush" hidden>คืนพรอมต์เดิม</button></div><p class="msg" id="brushmsg" role="status">พรอมต์ของแต่ละฉากอยู่ในการ์ดฉากด้านล่าง</p>
 <div class="row"><button class="hot" id="auto">ทำคลิปแอนิเมชันอัตโนมัติ</button><button class="go" id="more" hidden>ทำต่อจากที่ค้าง</button><button id="halt" hidden>หยุด</button></div><p class="msg" id="automsg" role="status">กดครั้งเดียว ได้บท รูปการ์ตูนที่ขยับได้ เสียงพากย์ และวิดีโอ</p>
+<div id="hand" class="me" hidden><b>ให้ Claude วาดแทน</b><p class="hint" id="handsay"></p><div class="row"><button class="hot" id="handgo">1. คัดลอกงานแล้วเปิดหน้า Claude</button></div><p class="hint">2. ในหน้า Claude แตะช่องบนสุดค้างไว้แล้ววาง รอวาดเสร็จ แล้วกด “คัดลอกรูปกลับไปที่เว็บ”</p><div class="row"><button class="go" id="handback">3. กลับมาหน้านี้แล้วกดวางรูป</button></div><textarea id="handbox" rows="2" aria-label="วางรูปจาก Claude" placeholder="แตะค้างแล้ววางที่นี่" hidden></textarea><p class="msg" id="handmsg" role="status"></p><div class="row"><button class="s hot" id="handkit">ใช้ชุดตัวละครในแอปแทน ไม่ใช้โควตา</button><button class="s" id="handskip">ทำคลิปต่อโดยไม่รอรูป</button><button class="s" id="handoff">ปิด</button></div></div>
 <div class="row"><button id="write">ให้ Claude เขียนบทและแคปชัน</button><button id="sample">ใช้บทตัวอย่าง</button><button id="undo" disabled>ย้อนกลับ</button></div>
 <p class="msg" id="msg" role="status"></p>
 <h2 style="margin-top:14px">เสียงพากย์</h2>
 <div class="two"><label>เสียง<select id="voice"><option value="female">ผู้หญิง</option><option value="male">ผู้ชาย</option><option value="low">ผู้หญิง เสียงทุ้ม</option><option value="none">ไม่ใช้เสียงพากย์</option></select></label><label>ความเร็ว<select id="rate"><option value="0.9">ช้า</option><option value="1">ปกติ</option><option value="1.12">เร็ว</option></select></label></div>
-<label id="moodbox" hidden>อารมณ์การพูด<select id="mood"><option value="">เป็นกันเอง</option></select></label>
+<label>อารมณ์การพูด<select id="mood"><option value="">เป็นกันเอง</option></select></label>
 <div class="two"><label>ความสูงเสียง: <span id="tonesay"></span><input type="range" id="tone" min="-5" max="5" step="1"></label><label>เนื้อเสียง: <span id="airsay"></span><input type="range" id="air" min="-2" max="2" step="1"></label></div>
 <details><summary>แก้คำที่อ่านผิด</summary><label>ใส่บรรทัดละคำ เช่น GP=จีพี<textarea id="fixes" rows="3"></textarea></label></details>
 <div class="row"><button id="hear">ฟังเสียงพากย์</button><button class="go" id="spare" hidden>ใช้เสียงสำรองกับคลิปนี้</button></div><p class="msg" id="vmsg" role="status">เสียงสร้างในเครื่องคุณ โหลดครั้งแรกราว 28 MB สำหรับเสียงผู้หญิง หรือ 50 MB สำหรับเสียงผู้ชาย</p></div>
@@ -68,8 +74,9 @@ summary{cursor:pointer;min-height:44px;padding-top:8px;font-weight:500}
 </div></div></section>
 <section class="band"><div class="in"><h2>ฉากในคลิป</h2><p>แก้ข้อความ พรอมต์ และรูปได้ทุกฉาก รวม <span id="total"></span> วินาที รูปเก็บไว้ในเครื่องนี้เท่านั้น</p>
 <p>อยากพากย์เอง กดปุ่มอัดเสียงในฉากนั้น แล้วเลือกให้เป็นเสียงผู้หญิงหรือเสียงการ์ตูนได้ ฉากที่ไม่ได้อัดจะใช้เสียงจาก AI</p><div id="scenes"></div>
+<label id="finebox" hidden style="max-width:420px;margin-bottom:14px">ความละเอียดของรูปจาก Claude<select id="fine"><option value="0">ปกติ ใช้โควตา Claude น้อยกว่า</option><option value="1">ละเอียดมาก ช้ากว่าและใช้โควตามากกว่า</option></select></label>
 <label id="lookbox" hidden style="max-width:420px;margin-bottom:14px">แบบรูปจาก AI<select id="look"><option value="draw">การ์ตูนขยับได้ ใช้โควตาฟรี</option><option value="photo">เหมือนรูปถ่าย ราว 1.1 บาทต่อรูป</option></select></label>
-<div class="row"><button id="add">เพิ่มฉาก</button><button id="allpics">วาดทุกฉากที่ยังไม่มีรูป</button></div><p class="msg" id="picmsg" role="status"></p>
+<div class="row"><button id="add">เพิ่มฉาก</button><button id="allpics">วาดทุกฉากที่ยังไม่มีรูป</button><button id="kitall">ทำฉากที่ยังไม่มีรูปด้วยชุดตัวละคร ไม่ใช้โควตา</button><button id="mendall" hidden>ต่อตัวละครใหม่ทุกฉาก ไม่ใช้โควตา</button></div><p class="msg" id="picmsg" role="status"></p>
 <h3>ย้ายงานพร้อมรูป</h3><p>บท แคปชัน แผน 7 วัน และรูปทุกฉาก เก็บเป็นไฟล์เดียว แล้วเปิดต่อในเครื่องหรือหน้าอื่นได้</p><div class="row"><button class="go" id="pack">เก็บงานเป็นไฟล์</button><button id="unpack">เปิดไฟล์งาน</button><input type="file" id="work" aria-label="ไฟล์งาน" hidden></div><p class="msg" id="workmsg" role="status"></p>
 <div class="two" style="margin-top:22px"><label>เพลงหรือเสียงที่อัดเอง (ไฟล์ที่คุณมีสิทธิ์ใช้)<input type="file" id="audio" accept="audio/*"></label><label class="chk"><input type="checkbox" id="subs" checked>แสดงบทพูดเป็นซับ</label></div></div></section>
 <section class="band cap"><div class="in"><h2>แคปชัน</h2><label><span hidden>แคปชัน</span><textarea id="caption" rows="11" aria-label="แคปชัน"></textarea></label><ul id="warn"></ul><div class="row"><button class="go" id="copy">คัดลอกแคปชัน</button><button id="copysay">คัดลอกบทพูด</button></div><p class="msg" id="copymsg" role="status"></p></div></section>
@@ -251,9 +258,9 @@ window.Voice = (() => {
    The key stays in this browser and goes only to Google. */
 window.Outside = (() => {
   const API = 'https://generativelanguage.googleapis.com/v1beta/', SLOT = 'zero-clip-gemini-key';
-  // Each list is tried in order: the next model has its own free allowance.
-  const WRITERS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'], ARTISTS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
-  const MODEL = { voice: 'gemini-3.8-flash-tts', image: 'gemini-nano-banana-2.1' };
+  // Each list is tried in order: every model has its own free allowance for the day. Drawing takes the strongest first; writing keeps to the small ones.
+  const WRITERS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-3.8-flash'], ARTISTS = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-3.5-flash-lite'];
+  const MODEL = { voice: 'gemini-3.8-flash-tts', voice2: 'gemini-3.1-flash-tts-preview', image: 'gemini-nano-banana-2.1' };
   let key = ''; try { key = localStorage.getItem(SLOT) || ''; } catch {}
   const VOICES = { 'g:Achird': 'ผู้ชาย เป็นกันเอง', 'g:Puck': 'ผู้ชาย ร่าเริง', 'g:Charon': 'ผู้ชาย เล่าเรื่อง', 'g:Sulafat': 'ผู้หญิง อบอุ่น', 'g:Aoede': 'ผู้หญิง สบายๆ', 'g:Leda': 'ผู้หญิง สดใส',
     'g:Achernar': 'ผู้หญิง นุ่มเบา', 'g:Vindemiatrix': 'ผู้หญิง อ่อนโยน', 'g:Despina': 'ผู้หญิง นุ่มลื่น', 'g:Laomedeia': 'ผู้หญิง ร่าเริง', 'g:Kore': 'ผู้หญิง หนักแน่น', 'g:Gacrux': 'ผู้หญิง ผู้ใหญ่ใจดี' };
@@ -322,7 +329,9 @@ window.Outside = (() => {
       () => call('interactions', { model: MODEL.voice, input: [{ type: 'user_input', content: [{ type: 'text', text, annotations: [{ type: 'speech_metadata', style }] }] }], response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: name }] } })];
     if (way) ways.reverse();
     const once = () => either(...ways.map((f, i) => async () => { const r = await f(); way = way ? 1 - i : i; return r; }));
-    let r; try { r = await once(); } catch (e) { if (e.code !== 'minute') throw e; const s = Math.min(65, Math.ceil(e.wait || 60) + 1); onWait(s); await new Promise(ok => setTimeout(ok, s * 1000)); r = await once(); }
+    // The older voice model has an allowance of its own. It takes the style as part of the text and marks pauses with square brackets.
+    const older = () => call(`models/${MODEL.voice2}:generateContent`, { contents: [{ role: 'user', parts: [{ text: `Read this Thai transcript aloud, only the transcript, in this style: ${style}\n\nTranscript:\n${said.join('\n[long pause]\n')}` }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: name } } } } });
+    let r; try { r = await once().catch(async e => { if (!['day', 'quota', 'unpaid'].includes(e.code)) throw e; try { return await older(); } catch (x) { throw x.code === 'offline' ? x : e; } }); } catch (e) { if (e.code !== 'minute') throw e; const s = Math.min(65, Math.ceil(e.wait || 60) + 1); onWait(s); await new Promise(ok => setTimeout(ok, s * 1000)); r = await once(); }
     count();
     const clips = split(await decode(bytes(r, 'audio')), said.map(l => l.length));
     return lines.map(l => l.trim() ? clips.shift() : new Float32Array(1));
@@ -349,14 +358,15 @@ window.Outside = (() => {
     return out;
   }
   const downloads = { async save({ filename, data }) { const l = document.createElement('a'); l.href = URL.createObjectURL(data); l.download = filename; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); } };
-  const LOOK = 'zero-clip-look';
+  const LOOK = 'zero-clip-look', ARTIST = 'zero-clip-artist';
   return { hooks, VOICES, MOODS, sample, sketch, picture, speak, split, used, resets, downloads, setKey, get key() { return key; },
+    get artist() { try { return { claude: 'claude', kit: 'kit' }[localStorage.getItem(ARTIST)] || 'gemini'; } catch { return 'gemini'; } }, set artist(v) { try { localStorage.setItem(ARTIST, v); } catch {} },
     get look() { try { return localStorage.getItem(LOOK) === 'photo' ? 'photo' : 'draw'; } catch { return 'draw'; } }, set look(v) { try { localStorage.setItem(LOOK, v); } catch {} } };
 })();
 </script>
 <script>
 /* The user's own voice: cleans a recording and changes its character. Runs on the device; nothing is sent anywhere.
-   window.Mine = { EFFECTS, open(blob) -> Float32Array at 24 kHz, tone(audio, semitones, air), render(audio, effect, speed) -> Float32Array at 24 kHz }
+   window.Mine = { EFFECTS, open(blob) -> Float32Array at 24 kHz, tone(audio, semitones, air, swing), render(audio, effect, speed) -> Float32Array at 24 kHz }
 
    The change of character is pitch-synchronous overlap-add: the voice is cut into single pitch periods, which are
    put back closer together or further apart (pitch), each squeezed or stretched (size of the speaker). */
@@ -487,15 +497,514 @@ window.Mine = (() => {
     const pace = e.speed * speed, plain = e.size === 1 && e.swing === 1 && e.pitch === 1 && Math.abs(pace - 1) < .01;
     return polish(plain ? x : reshape(x, e, pace), e);
   }
-  /** The tone of a finished voice: semi raises or lowers it in semitones; air makes it softer (below 0) or clearer. The length stays the same. */
-  function tone(x, semi, air) {
-    if (x.length < RATE / 8 || !semi && !air) return x;
+  /** The tone of a finished voice: semi raises or lowers it in semitones; air makes it softer (below 0) or clearer; swing makes the melody go further up and down. The length stays the same. */
+  function tone(x, semi, air, swing = 1) {
+    if (x.length < RATE / 8 || !semi && !air && swing === 1) return x;
     const top = a => { let m = 1e-6; for (const v of a) m = Math.max(m, Math.abs(v)); return m; };
-    let y = semi ? reshape(x, { pitch: 2 ** (semi / 12), size: 2 ** (semi / 40), swing: 1 }, 1) : x;
+    let y = semi || swing !== 1 ? reshape(x, { pitch: 2 ** (semi / 12), size: 2 ** (semi / 40), swing }, 1) : x;
     if (air) y = shade(y, air);
     const g = top(x) / top(y); return y.map(v => v * g);
   }
   return { RATE, EFFECTS, open, render, tone, melody };
+})();
+</script>
+<script>
+/* The people in the cartoons. The AI draws a head and says who stands where and does what; this file draws the
+   neck, body, arms, hands and whatever they hold, so that a head always sits on its body and nothing covers a face.
+   It also rebuilds people in drawings made before, from the head that is already there.
+   One person is drawn around the chin at (0,0), with a face 100 high and the feet at 215. */
+window.Body = (() => {
+  const NS = 'http://www.w3.org/2000/svg', FACE = '[data-move=blink],[data-move=talk]';
+  const POSES = { stand: 'ยืน', phone: 'ดูโทรศัพท์', cook: 'ทำอาหาร', carry: 'ถือของสองมือ', give: 'ยื่นของให้', wave: 'โบกมือ', point: 'ชี้', cheer: 'ดีใจ ชูแขน', ride: 'ขี่มอเตอร์ไซค์' };
+  const HOLDS = { none: 'ไม่ถืออะไร', phone: 'โทรศัพท์', bag: 'ถุงอาหาร', box: 'กล่องอาหาร', plate: 'จานอาหาร', money: 'เงิน', spatula: 'ตะหลิว' };
+  const FIRST = { phone: 'phone', cook: 'spatula', carry: 'box', give: 'bag' };
+  const LAYERS = ['back', 'people', 'front', 'hands'];
+  const DRAWN = 'path,rect,circle,ellipse,line,polyline,polygon,use';
+  const f1 = n => +n.toFixed(1);
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const colour = (c, spare) => /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|[a-z]{3,20})$/i.test((c || '').trim()) && !/^(none|transparent)$/i.test(c.trim()) ? c.trim() : spare;
+
+  /* ---------- drawing one person ---------- */
+  /** Where the elbow goes when a hand has to reach a point. */
+  function elbow(a, b, bend) {
+    const L = 50, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.max(1, Math.hypot(dx, dy)), h = d < 2 * L ? Math.sqrt(L * L - d * d / 4) : 0;
+    return [(a[0] + b[0]) / 2 - dy / d * h * bend, (a[1] + b[1]) / 2 + dx / d * h * bend];
+  }
+  /** The pattern of a shirt, as a fill. */
+  const weave = w => `wv-${w.pattern}-${w.top.replace(/\W/g, '')}`;
+  function cloth(w) {
+    if (w.pattern === 'none') return ''; const c = /^#(fff|ffc72e|9aa3b2)/i.test(w.top) ? '#14264a' : '#ffffff', o = ` fill="${c}" fill-opacity=".62"`;
+    const d = { stripes: `<rect width="24" height="8"${o}/>`, dots: `<circle cx="6" cy="6" r="3.4"${o}/><circle cx="18" cy="18" r="3.4"${o}/>`, check: `<rect width="7" height="24"${o.replace('.62', '.3')}/><rect width="24" height="7"${o.replace('.62', '.3')}/>`, flower: `<g${o.replace('.62', '.85')}><circle cx="8" cy="4.5" r="3"/><circle cx="11.4" cy="7" r="3"/><circle cx="10" cy="11" r="3"/><circle cx="6" cy="11" r="3"/><circle cx="4.6" cy="7" r="3"/></g><circle cx="8" cy="8" r="2.2" fill="#ffb21e"/>` }[w.pattern];
+    return `<pattern id="${weave(w)}" width="24" height="24" patternUnits="userSpaceOnUse">${d}</pattern>`;
+  }
+  /** side is -1 for the arm on the left of the picture and 1 for the one on the right. */
+  function arm(side, hand, w, o = {}) {
+    const a = o.from || [side * 40 * w.wide, 46], e = o.elbow || elbow(a, hand, o.bend ?? -side), mid = [a[0] + (e[0] - a[0]) * .72, a[1] + (e[1] - a[1]) * .72];
+    const line = (pts, c, k, o = 1) => `<path d="M${pts.map(p => p.map(f1).join(' ')).join('L')}" fill="none" stroke="${c}"${o < 1 ? ` stroke-opacity="${o}"` : ''} stroke-width="${k}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const to = k => [e[0] + (hand[0] - e[0]) * k, e[1] + (hand[1] - e[1]) * k], sleeve = w.kind === 'tank' ? null : w.sleeve === 'long' ? [a, e, to(.7)] : [a, mid], k = w.sleeve === 'long' ? 26 : 27, glove = w.wrist === 'gloves';
+    return line([a, e, hand], w.skin, 19) + (sleeve ? line(sleeve, w.top, k) + (w.pattern !== 'none' ? line(sleeve, `url(#${weave(w)})`, k) : '') : line([a, a], w.skin, 21)) + line([a, mid], '#000', sleeve ? k : 19, .07)
+      + (w.wrist === 'watch' && side < 0 ? line([to(.72), to(.8)], '#1c2436', 21) + `<circle cx="${f1(to(.76)[0])}" cy="${f1(to(.76)[1])}" r="6" fill="#fff"/>` : w.wrist === 'bracelet' ? line([to(.74), to(.77)], '#e9b93a', 21) : '')
+      + `<circle cx="${f1(hand[0])}" cy="${f1(hand[1])}" r="${glove ? 14 : 12.5}" fill="${glove ? '#fff' : w.skin}"/>${glove ? `<circle cx="${f1(hand[0])}" cy="${f1(hand[1])}" r="14" fill="#000" fill-opacity=".06"/>` : ''}`;
+  }
+  /** A held thing, drawn around (0,0), which is where the hand grips it. */
+  const THINGS = {
+    phone: '<g transform="rotate(-8)"><rect x="-17" y="-34" width="34" height="58" rx="6" fill="#1c2436"/><rect x="-14" y="-31" width="28" height="52" rx="4" fill="#33415f"/><circle cx="-7" cy="-24" r="3.4" fill="#9fb4d8"/><circle cx="-7" cy="-15" r="3.4" fill="#9fb4d8"/></g>',
+    bag: '<path d="M-13 4Q0 -20 13 4" fill="none" stroke="#c98a2e" stroke-width="4"/><path d="M-25 4H25L29 56Q0 62 -29 56Z" fill="#f0b64a"/><path d="M8 4H25L29 56Q20 59 12 59Z" fill="#d99a30"/><circle cx="-3" cy="32" r="10" fill="#d8321f"/>',
+    box: '<rect x="-35" y="-20" width="70" height="42" rx="5" fill="#f7f1e3"/><path d="M-39 -22H39V-10H-39Z" fill="#d8321f"/><rect x="-12" y="-22" width="24" height="44" fill="#ffc72e"/>',
+    plate: '<path d="M-24 -4Q-20 -26 0 -26Q20 -26 24 -4Z" fill="#fff8e6"/><path d="M-4 -23Q14 -28 20 -8L2 -8Z" fill="#a8572a"/><circle cx="-9" cy="-14" r="6" fill="#ffb21e"/><path d="M-38 -6H38Q26 10 0 10Q-26 10 -38 -6Z" fill="#fff"/><path d="M-38 -6H38L34 -1H-34Z" fill="#d9dde6"/>',
+    money: '<g transform="rotate(-10)"><rect x="-27" y="-28" width="54" height="26" rx="3" fill="#4f9d69"/><rect x="-22" y="-24" width="44" height="18" rx="2" fill="none" stroke="#d8f0dc" stroke-width="2"/><circle cy="-15" r="6" fill="#d8f0dc"/></g>',
+    spatula: '<path d="M0 8L10 -34" stroke="#6b4527" stroke-width="7" stroke-linecap="round"/><path d="M-2 14L-9 44" stroke="#9aa3b2" stroke-width="5" stroke-linecap="round"/><path d="M-19 40L-1 44L-7 66L-25 62Z" fill="#c3cad6"/>',
+  };
+  const put = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)})">${s}</g>`;
+  /** The arms of a pose: what lies on the body, and what has to lie over a counter. sill is how far below the chin the counter starts. */
+  function arms(w, sill) {
+    const low = sill ? clamp(sill - 8, 58, 104) : 104, lift = sill ? Math.min(0, sill - 104) : 0, idle = s => arm(s, [s * 55 * w.wide, 132], w);
+    const thing = (k, x, y) => THINGS[k] ? put(x, y, THINGS[k]) : '', drop = { phone: 0, bag: 0, box: 0, plate: -12, money: 0, spatula: 0 }[w.hold] ?? 0;
+    switch (w.pose) {
+      case 'phone': { const y = clamp(86 + lift, 62, 86), k = w.hold === 'none' ? 'phone' : w.hold; return { still: '', act: arm(-1, [-12, y + 13], w) + thing(k, 9, k === 'phone' ? y - 4 : y) + arm(1, [25, y + 10], w) }; }
+      case 'cook': return { still: '', act: arm(-1, [-62, low], w) + thing(w.hold, 60, low - 6) + arm(1, [60, low], w), stir: true };
+      case 'carry': { const y = clamp(88 + lift, 62, 88); return w.hold === 'bag' ? { still: idle(-1), act: thing('bag', 44, y) + arm(1, [44, y], w) } : { still: '', act: thing(w.hold, 0, y + drop) + arm(-1, [-35, y + 4], w) + arm(1, [35, y + 4], w) }; }
+      case 'give': { const y = clamp(76 + lift, 56, 76); return { still: idle(-1), act: thing(w.hold, 106, y + drop) + arm(1, [104, y], w, { bend: 1 }) }; }
+      case 'wave': return { still: idle(-1), act: arm(1, [95, -8], w, { elbow: [86, 40] }), wave: true };
+      case 'point': return { still: idle(-1), act: `<path d="M122 24L138 17" stroke="${w.wrist === 'gloves' ? '#fff' : w.skin}" stroke-width="8" stroke-linecap="round"/>` + arm(1, [122, 24], w, { elbow: [84, 46] }) };
+      case 'cheer': return { still: '', act: arm(-1, [-94, -12], w, { elbow: [-84, 38] }) + arm(1, [94, -12], w, { elbow: [84, 38] }) };
+      default: return w.hold !== 'none' ? { still: idle(-1), act: thing(w.hold, 44, clamp(88 + lift, 62, 88) + drop) + arm(1, [44, clamp(88 + lift, 62, 88)], w) } : { still: idle(-1) + idle(1), act: '' };
+    }
+  }
+  function torso(w) {
+    const k = w.wide, t = `M${-17} 12Q${f1(-34 * k)} 20 ${f1(-48 * k)} 34Q${f1(-52 * k)} 40 ${f1(-48 * k)} 60L${f1(-42 * k)} 146H${f1(42 * k)}L${f1(48 * k)} 60Q${f1(52 * k)} 40 ${f1(48 * k)} 34Q${f1(34 * k)} 20 17 12Q0 27 -17 12Z`;
+    let s = cloth(w) + `<path d="${t}" fill="${w.top}"/>${w.pattern !== 'none' ? `<path d="${t}" fill="url(#${weave(w)})"/>` : ''}<path d="M${f1(20 * k)} 15Q${f1(34 * k)} 20 ${f1(48 * k)} 34Q${f1(52 * k)} 40 ${f1(48 * k)} 60L${f1(42 * k)} 146H${f1(20 * k)}Q${f1(30 * k)} 80 ${f1(20 * k)} 15Z" fill="#000" fill-opacity=".09"/>`;
+    const pale = /^#(fff|ffc72e)/i.test(w.top), ink = pale ? '#14264a' : '#ffffff';
+    if (w.kind === 'shirt' || w.kind === 'polo') s += `<path d="M0 26V${w.kind === 'polo' ? 62 : 144}" stroke="#000" stroke-opacity=".22" stroke-width="2.5"/>${[44, 58, ...(w.kind === 'polo' ? [] : [78, 98, 118])].map(y => `<circle cx="0" cy="${y}" r="2.6" fill="${ink}"/>`).join('')}<path d="M-19 10L0 30L-15 42L-29 19ZM19 10L0 30L15 42L29 19Z" fill="${w.top}"/><path d="M-19 10L0 30L-15 42L-29 19ZM19 10L0 30L15 42L29 19Z" fill="#000" fill-opacity=".13"/>`;
+    if (w.kind === 'hoodie') s += `<path d="M-32 16Q0 52 32 16L24 8Q0 30 -24 8Z" fill="${w.top}"/><path d="M-32 16Q0 52 32 16L24 8Q0 30 -24 8Z" fill="#000" fill-opacity=".18"/><path d="M-9 32V60M9 32V56" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><path d="M-26 100H26L34 132H-34Z" fill="#000" fill-opacity=".13"/>`;
+    if (w.wear === 'apron') s += `<path d="M-22 18L-20 56M22 18L20 56" stroke="${w.wearColor}" stroke-width="7"/><path d="M-26 54H26L30 84L${f1(39 * k)} 96L${f1(40 * k)} 158Q0 170 ${f1(-40 * k)} 158L${f1(-39 * k)} 96L-30 84Z" fill="${w.wearColor}"/><path d="M-18 104H18V124Q0 132 -18 124Z" fill="#000" fill-opacity=".1"/>`;
+    if (w.wear === 'vest') s += `<path d="M-19 13Q${f1(-34 * k)} 20 ${f1(-42 * k)} 29L${f1(-43 * k)} 146H-9Q-7 60 -19 13ZM19 13Q${f1(34 * k)} 20 ${f1(42 * k)} 29L${f1(43 * k)} 146H9Q7 60 19 13Z" fill="${w.wearColor}"/><path d="M${f1(-43 * k)} 92H-8M8 92H${f1(43 * k)}" stroke="#fff" stroke-opacity=".85" stroke-width="8"/>`;
+    if (w.neckwear === 'necklace') s += '<path d="M-17 15Q0 48 17 15" fill="none" stroke="#e9b93a" stroke-width="3"/><circle cx="0" cy="34" r="5" fill="#e9b93a"/>';
+    if (w.neckwear === 'lanyard') s += '<path d="M-17 14L0 74L17 14" fill="none" stroke="#3d8fd1" stroke-width="4"/><rect x="-13" y="72" width="26" height="32" rx="4" fill="#fff"/><rect x="-8" y="78" width="16" height="10" fill="#9fb4d8"/>';
+    if (w.neckwear === 'scarf') s += '<path d="M-25 8Q0 30 25 8L30 24Q0 46 -30 24Z" fill="#ffc72e"/><path d="M8 28L26 26L30 74L12 76Z" fill="#e0a51c"/>';
+    return s;
+  }
+  function legs(w) {
+    const k = w.wide, bare = '<path d="M-22 140V208M22 140V208" stroke-width="18" stroke="' + w.skin + '"/>', dress = w.kind === 'dress', c = dress ? w.top : w.bottom, print = d => `<path d="${d}" fill="${c}"/>${dress && w.pattern !== 'none' ? `<path d="${d}" fill="url(#${weave(w)})"/>` : ''}`;
+    const shoe = { sneaker: `<path d="M-38 216Q-40 203 -24 203Q-8 203 -8 216ZM8 216Q8 203 24 203Q40 203 38 216Z" fill="${w.shoeColor}"/><path d="M-39 213H-7V217H-39ZM7 213H39V217H7Z" fill="#fff"/>`, sandal: `<ellipse cx="-24" cy="209" rx="14" ry="7" fill="${w.skin}"/><ellipse cx="24" cy="209" rx="14" ry="7" fill="${w.skin}"/><path d="M-40 212H-8V217H-40ZM8 212H40V217H8Z" fill="${w.shoeColor}"/><path d="M-36 210L-24 202L-12 210M12 210L24 202L36 210" fill="none" stroke="${w.shoeColor}" stroke-width="4"/>`, boot: `<path d="M-37 180H-9V216H-40Q-41 206 -37 202ZM37 180H9V216H40Q41 206 37 202Z" fill="${w.shoeColor}"/>` }[w.shoes];
+    const cut = dress || w.legs === 'skirt' ? bare + print(`M${f1(-42 * k)} 130H${f1(42 * k)}L${f1(54 * k)} 184Q0 198 ${f1(-54 * k)} 184Z`) : w.legs === 'sarong' ? print(`M${f1(-42 * k)} 130H${f1(42 * k)}L${f1(42 * k)} 202Q0 208 ${f1(-42 * k)} 202Z`) + `<path d="M${f1(-42 * k)} 182H${f1(42 * k)}V194H${f1(-42 * k)}Z" fill="#fff" fill-opacity=".4"/><path d="M10 134L18 202" stroke="#000" stroke-opacity=".16" stroke-width="4"/>`
+      : w.legs === 'shorts' ? bare + `<path d="M${f1(-42 * k)} 134H${f1(42 * k)}L40 176H5L0 160L-5 176H-40Z" fill="${c}"/>` : `<path d="M${f1(-42 * k)} 134H${f1(42 * k)}L36 208H8L0 164L-8 208H-36Z" fill="${c}"/><path d="M18 134H${f1(42 * k)}L36 208H22Z" fill="#000" fill-opacity=".1"/>`;
+    return `<ellipse cx="0" cy="216" rx="62" ry="8" fill="#000" fill-opacity=".16"/>${w.shoes === 'boot' && w.legs !== 'pants' ? cut + shoe : shoe + cut}`;
+  }
+  const neck = w => `<path d="M-16 -34H16V14Q0 32 -16 14Z" fill="${w.skin}"/><path d="M-16 -4Q0 14 16 -4V6Q0 22 -16 6Z" fill="#000" fill-opacity=".13"/>`;
+  const wheel = x => `<g data-move="spin"><circle cx="${x}" cy="182" r="36" fill="#232836"/><circle cx="${x}" cy="182" r="23" fill="#cfd5e0"/><path d="M${x - 21} 182H${x + 21}M${x} 161V203M${x - 15} 167L${x + 15} 197M${x + 15} 167L${x - 15} 197" stroke="#7b8498" stroke-width="3.5"/><circle cx="${x}" cy="182" r="7" fill="#7b8498"/></g>`;
+  const bike = (c, box) => `<ellipse cx="4" cy="219" rx="132" ry="8" fill="#000" fill-opacity=".16"/>${wheel(-82)}${wheel(92)}<path d="M92 182L70 78" stroke="#8d97aa" stroke-width="9" stroke-linecap="round"/><path d="M-82 182L-34 170H34" stroke="#59637a" stroke-width="9" fill="none"/>
+<path d="M-112 146Q-98 124 -58 124H14Q26 154 44 158Q58 150 62 96L80 92Q88 150 66 172Q50 186 18 184H-34Q-48 150 -78 148Q-98 146 -112 156Z" fill="${c}"/><path d="M14 124Q26 154 44 158Q58 150 62 96L69 94Q72 150 52 168Q24 172 4 148Z" fill="#000" fill-opacity=".12"/><path d="M-66 126Q-62 112 -44 112H4Q18 112 20 126Z" fill="#2a2f3d"/><path d="M58 84L82 70" stroke="#2a2f3d" stroke-width="9" stroke-linecap="round"/><path d="M74 88Q94 84 94 102Q90 114 78 110Z" fill="#ffe9a8"/><path d="M66 150Q92 128 122 150" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>${box ? `<rect x="-128" y="42" width="66" height="68" rx="7" fill="${box}"/><rect x="-128" y="42" width="66" height="15" rx="7" fill="#000" fill-opacity=".16"/><circle cx="-95" cy="82" r="13" fill="#fff"/><path d="M-122 114H-60" stroke="#59637a" stroke-width="8"/>` : ''}`;
+  const rider = w => `${bike(w.bike, w.box)}<path d="M-12 118Q34 112 46 132L42 172" fill="none" stroke="${w.kind === 'dress' ? w.top : w.bottom}" stroke-width="29" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 190Q28 176 44 176Q66 178 68 190Z" fill="${w.shoeColor}"/>
+<g transform="translate(-6 0) rotate(4)">${neck(w)}<g transform="scale(.84 .9)">${torso({ ...w, wide: 1 })}</g></g>${arm(1, [68, 80], w, { from: [14, 48], elbow: [30, 92] })}`;
+
+  const num = (x, spare) => Number.isFinite(parseFloat(x)) ? parseFloat(x) : spare;
+  const pick = (v, l) => l.split('|').includes(v) ? v : l.split('|')[0];
+  /** What an AI wrote about a person, made safe. */
+  function spec(d) {
+    const pose = POSES[d.pose] ? d.pose : 'stand', top = colour(d.top, '#d8321f');
+    const w = { x: num(d.x, 360), size: clamp(num(d.size, 1), .6, 1.2), pose, hold: HOLDS[d.hold] ? d.hold : FIRST[pose] || 'none', top, bottom: colour(d.bottom, '#14264a'), skin: colour(d.skin, '#e3a878'), wear: /^(apron|vest)$/.test(d.wear) ? d.wear : '', wearColor: colour(d.wearColor, '#ffffff'), kind: pick(d.kind, 'tee|shirt|polo|hoodie|tank|dress'), pattern: pick(d.pattern, 'none|stripes|dots|flower|check'), sleeve: pick(d.sleeve, 'short|long'), legs: pick(d.legs, 'pants|shorts|skirt|sarong'), shoes: pick(d.shoes, 'sneaker|sandal|boot'), shoeColor: colour(d.shoeColor, '#2a2f3d'), wrist: pick(d.wrist, 'none|watch|bracelet|gloves'), neckwear: pick(d.neckwear, 'none|necklace|scarf|lanyard'), ...(/^[a-z0-9]{1,12}$/.test(d.cast) ? { cast: d.cast } : {}), mood: pick(d.mood, '|happy|sad|shock|worry|angry'), wide: d.build === 'big' ? 1.18 : d.build === 'slim' ? .92 : clamp(num(d.wide, 1), .9, 1.2), move: /^(walk|bounce|float|sway)$/.test(d.move) ? d.move : '', bike: colour(d.bike, '#ffc72e'), box: d.box === 'none' ? '' : colour(d.box, '#d8321f') };
+    if (w.pose === 'cook' && w.hold !== 'none' && w.hold !== 'spatula') w.hold = 'spatula';
+    return w;
+  }
+
+  /* ---------- reading a drawing ---------- */
+  const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const inside = s => [...new DOMParser().parseFromString(`<svg xmlns="${NS}">${s}</svg>`, 'image/svg+xml').documentElement.childNodes].map(x => document.importNode(x, true));
+  const hidden = x => x.closest('defs,symbol,clipPath,mask,pattern');
+  const leaves = g => [...g.querySelectorAll(DRAWN)].filter(x => !hidden(x));
+  const mix = l => ({ l: Math.min(...l.map(r => r.l)), r: Math.max(...l.map(r => r.r)), t: Math.min(...l.map(r => r.t)), b: Math.max(...l.map(r => r.b)) });
+  const wide = r => r.r - r.l, high = r => r.b - r.t, area = r => wide(r) * high(r), mx = r => (r.l + r.r) / 2, my = r => (r.t + r.b) / 2;
+  const holds = (r, x, y) => r.l <= x && r.r >= x && r.t <= y && r.b >= y;
+  /** Puts a drawing on the page, unseen, so that its parts can be measured, in the drawing's own 720 by 1280. */
+  function measure(v, work) {
+    const room = document.createElement('div'); room.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden';
+    room.append(v); document.body.append(room);
+    const rect = x => { const o = v.getBoundingClientRect(), k = 720 / (o.width || 720), r = x.getBoundingClientRect(); return { l: (r.left - o.left) * k, r: (r.right - o.left) * k, t: (r.top - o.top) * k, b: (r.bottom - o.top) * k }; };
+    try { return work(rect); } finally { v.remove(); room.remove(); }
+  }
+  function fill(x, v) {
+    const s = getComputedStyle(x), one = c => { const m = /url\(["']?#([^"')]+)/.exec(c || ''); if (!m) return c; const st = [...(v.querySelector('#' + CSS.escape(m[1]))?.querySelectorAll('stop') || [])]; return st.length ? st[st.length >> 1].getAttribute('stop-color') || getComputedStyle(st[st.length >> 1]).stopColor : ''; };
+    return colour(one(s.fill), '') || colour(one(s.stroke), '');
+  }
+  /** The faces in a group: the shape behind each pair of eyes and mouth. */
+  function faces(g, rect, all = leaves(g)) {
+    const marks = [...g.querySelectorAll(FACE)].filter(x => !x.closest('[data-animal]') && !x.parentElement.closest(FACE)).map(x => ({ x, r: rect(x), k: x.getAttribute('data-move') })).filter(m => area(m.r) > 0), out = [];
+    const talks = marks.filter(m => m.k === 'talk'), eyes = marks.filter(m => m.k === 'blink'), seeds = talks.length ? talks : eyes;
+    for (const m of seeds) {
+      const near = eyes.filter(e => e !== m && Math.abs(mx(e.r) - mx(m.r)) < 130 && Math.abs(my(e.r) - my(m.r)) < 150 && (m.k !== 'talk' || my(e.r) < my(m.r) + 5)).sort((a, b) => Math.abs(mx(a.r) - mx(m.r)) - Math.abs(mx(b.r) - mx(m.r))).slice(0, 2), set = [m, ...near], u = mix(set.map(s => s.r));
+      const at = all.indexOf(all.find(l => set.some(s => s.x === l || s.x.contains(l)))), f = all.slice(0, Math.max(0, at)).map(l => ({ l, r: rect(l) })).filter(o => wide(o.r) < 460 && high(o.r) < 460 && high(o.r) > high(u) * 1.15 && set.every(s => holds(o.r, mx(s.r), my(s.r))) && getComputedStyle(o.l).fill !== 'none').sort((a, b) => area(a.r) - area(b.r))[0];
+      const h = Math.max(high(u), wide(u) * .55), r = f ? f.r : { l: u.l - wide(u) * .3, r: u.r + wide(u) * .3, t: u.t - h * .9, b: u.b + h * .35 };
+      if (!out.some(o => holds(o.r, mx(r), my(r)))) out.push({ r, leaf: f?.l, marks: set.map(s => s.x) });
+    }
+    return out.sort((a, b) => mx(a.r) - mx(b.r));
+  }
+  /** Which parts of a drawing are the head around a face: hair, ears, hat and the face itself, but not a neck, a hand or a phone laid over it. */
+  function headParts(f, all, rect, skin, v) {
+    const { l, r, t, b } = f.r, w = r - l, h = b - t, first = Math.max(...f.marks.map(m => all.findLastIndex(x => m === x || m.contains(x))));
+    const own = new Set(); let cover = null;
+    all.forEach((x, i) => {
+      const q = rect(x), qw = wide(q), qh = high(q); if (f.leaf === x || f.marks.some(m => m === x || m.contains(x))) { own.add(x); return; }
+      if (qw <= 0 && qh <= 0 || my(q) > b - h * .02 || q.l < l - w * .65 || q.r > r + w * .65 || q.b > b + h * 1.2 || q.t < t - h * 1.1) return;
+      if (q.b > b + h * .25 && q.t > t + h * .35) return;
+      if (i > first) {
+        if (cover && holds(cover, mx(q), my(q))) return;
+        if (qh > qw * 1.1 && qh > h * .4 && qw > w * .2 && mx(q) > l && mx(q) < r && q.b > t + h * .4) { cover = q; return; }
+        if (qw > w * .2 && qh > h * .15 && my(q) > t + h * .55 && f.leaf && fill(x, v) === skin) return;
+      }
+      own.add(x);
+    });
+    return own;
+  }
+  /** Copies a head out of a group and scales it to a face 100 high with the chin at (0,0). */
+  function takeHead(g, f, all, rect, skin, v) {
+    const own = headParts(f, all, rect, skin, v), marks = [...own]; marks.forEach(x => x.setAttribute('data-own', '1'));
+    const up = g.parentNode?.getCTM?.(), top = v.getCTM?.(), c = g.cloneNode(true); marks.forEach(x => x.removeAttribute('data-own'));
+    leaves(c).forEach(x => x.hasAttribute('data-own') ? x.removeAttribute('data-own') : x.remove());
+    for (const x of [c, ...c.querySelectorAll('*')]) for (const a of ['data-layer', 'data-person', 'data-ref', 'data-pivot', 'data-stack']) x.removeAttribute(a);
+    for (const x of [c, ...c.querySelectorAll('[data-move]')]) if (!/^(blink|talk)$/.test(x.getAttribute('data-move') || '')) x.removeAttribute('data-move');
+    c.querySelectorAll('g').forEach(x => { if (!x.querySelector(DRAWN)) x.remove(); });
+    const r = f.r, box = mix(marks.map(rect)), k = Math.min(100 / high(r), 118 / wide(r), 175 / Math.max(1, r.b - box.t), 190 / wide(box));
+    const m = up && top && g.parentNode !== v ? top.inverse().multiply(up) : null, inner = m ? el('g', { transform: `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map(n => +n.toFixed(4)).join(' ')})` }) : null;
+    const e = el('g', { 'data-head': '1', transform: `translate(${f1(-mx(r) * k)} ${f1(-r.b * k + 1)}) scale(${k.toFixed(4)})` });
+    if (inner) { inner.append(c); e.append(inner); } else e.append(c); return e;
+  }
+  /** A head in a frame of its own, without the marks of a face: the lower edge is the chin. */
+  function wholeHead(g, rect) {
+    const l = leaves(g).map(rect).filter(r => area(r) > 0); if (!l.length) return null; const b = mix(l), k = Math.min(122 / high(b), 118 / wide(b)), c = el('g'); [...g.childNodes].forEach(x => c.append(x.cloneNode(true)));
+    const e = el('g', { 'data-head': '1', transform: `translate(${f1(-mx(b) * k)} ${f1(-b.b * k + 2)}) scale(${k.toFixed(4)})` }); e.append(c); return e;
+  }
+  /** For when there is no usable head at all. */
+  const plainHead = w => { const e = el('g', { 'data-head': '1' }); e.append(...inside(`<path d="M-50 -52Q-56 -118 0 -120Q56 -118 50 -52Z" fill="#2b2320"/><circle cx="-44" cy="-46" r="10" fill="${w.skin}"/><circle cx="44" cy="-46" r="10" fill="${w.skin}"/><path d="M-43 -62Q-43 -98 0 -98Q43 -98 43 -62V-42Q40 0 0 0Q-40 0 -43 -42Z" fill="${w.skin}"/><path d="M-46 -62Q-40 -108 6 -104Q48 -104 46 -62Q30 -84 4 -82Q-26 -80 -46 -62Z" fill="#2b2320"/><g data-move="blink"><circle cx="-18" cy="-48" r="5.5" fill="#1c2436"/><circle cx="18" cy="-48" r="5.5" fill="#1c2436"/></g><g data-move="talk"><path d="M-14 -24Q0 -8 14 -24Z" fill="#8d2b22"/></g>`)); return e; };
+
+  function layersOf(v) {
+    let box = v; const own = () => [...box.children].filter(x => !/^(defs|linearGradient|radialGradient|clipPath|mask|filter|pattern|symbol|title|desc|metadata)$/i.test(x.localName));
+    while (own().length === 1 && own()[0].localName === 'g' && !own()[0].dataset.layer && !own()[0].dataset.move && !own()[0].hasAttribute('data-person')) box = own()[0];
+    const kids = own(), labelled = kids.some(x => x.dataset.layer), g = {};
+    for (const n of LAYERS) g[n] = kids.find(x => x.dataset.layer === n) || el('g', { 'data-layer': n });
+    if (labelled) { let at = 'back'; for (const x of kids) { const n = x.dataset.layer; if (LAYERS.includes(n)) { at = n; if (g[n] !== x) g[n].append(x); } else g[at].append(x); } }
+    return { box, kids, labelled, g, join: () => LAYERS.forEach(n => box.append(g[n])) };
+  }
+  /** A drawing from before the layers had names: finds the loose parts that make up its people. */
+  function label(L, rect) {
+    const has = x => x.matches(FACE) || x.querySelector(FACE), who = new Set(), kids = L.kids;
+    kids.forEach((x, i) => {
+      if (!has(x)) return; who.add(x); const f = x.matches(FACE) ? rect(x) : mix([...x.querySelectorAll(FACE)].map(rect)), mid = mx(f), chin = f.b + 15;
+      for (const step of [-1, 1]) for (let j = i + step; kids[j] && !has(kids[j]); j += step) { const r = rect(kids[j]); if (wide(r) < 420 && r.l < mid + 60 && r.r > mid - 60 && r.t > f.t - 150 && r.t < chin + 160 && r.b < chin + 420) who.add(kids[j]); else break; }
+    });
+    const last = Math.max(...kids.map((x, i) => who.has(x) ? i : -1));
+    kids.forEach((x, i) => { if (who.has(x)) L.g.people.append(x); else { const r = rect(x); L.g[(i > last || r.t > 760 && r.t < 960) && !(wide(r) > 640 && r.b > 1200) ? 'front' : 'back'].append(x); } });
+    L.labelled = true;
+  }
+
+  const TALK = /โทรศัพท์|มือถือ|แชท|แชต|หน้าจอ|สมาร์ตโฟน|สมาร์ทโฟน/, RIDE = /(ขี่|ขับ|ซิ่ง|นั่งบน)[^.,]{0,12}(มอเตอร์ไซค์|มอไซค์|รถ)|ขี่รถ|ขับรถ/;
+  const COOK = /ทำอาหาร|ทำกับข้าว|ผัดข้าว|กำลังผัด|ผัดอาหาร|ทอด|ต้ม|ย่าง|ปรุง|ตะหลิว|หน้าเตา|หลังเตา|หั่น/;
+  /** The pose that a scene's description asks for. */
+  function guess(text) {
+    const t = String(text || '').split('ให้เข้ากับบทพูด')[0];
+    const pose = RIDE.test(t) ? 'ride' : TALK.test(t) ? 'phone' : COOK.test(t) ? 'cook' : /ยื่น|ส่งให้|ส่งถุง|ส่งกล่อง|มอบ/.test(t) ? 'give' : /โบกมือ|สวัสดี|ทักทาย/.test(t) ? 'wave' : /ดีใจ|กระโดด|ฉลอง|ชูมือ|ชูแขน|เฮ/.test(t) ? 'cheer' : /ชี้/.test(t) ? 'point' : /ถือ|หิ้ว|อุ้ม|ยก/.test(t) ? 'carry' : 'stand';
+    const hold = pose === 'phone' ? 'phone' : pose === 'cook' ? 'spatula' : /เงิน|แบงก์|ธนบัตร/.test(t) && /ถือ|ยื่น/.test(t) ? 'money' : /ถุง/.test(t) ? 'bag' : /กล่อง/.test(t) ? 'box' : /จาน|ชาม/.test(t) ? 'plate' : 'bag';
+    return { pose, hold: ['carry', 'give', 'phone', 'cook'].includes(pose) ? hold : 'none' };
+  }
+  /** Clothes of a person that is there already, from the parts under the chin. */
+  function clothes(f, body, rect, v) {
+    const { l, r, t, b } = f.r, h = b - t, w = r - l, skin = f.leaf ? fill(f.leaf, v) : '';
+    const parts = body.map(x => ({ x, r: rect(x), c: fill(x, v) })).filter(o => o.c && o.r.r > l - w && o.r.l < r + w && o.r.b > b && wide(o.r) < 5 * w), size = (a, z) => area(z.r) - area(a.r);
+    const top = parts.filter(o => o.c !== skin && o.r.t > b - h * .4 && o.r.t < b + h * .9 && high(o.r) > h * .4).sort(size)[0];
+    const over = top && parts.filter(o => o !== top && o.c !== skin && o.c !== top.c && body.indexOf(o.x) > body.indexOf(top.x) && o.r.l > top.r.l - 6 && o.r.r < top.r.r + 6 && area(o.r) > area(top.r) * .18 && wide(o.r) > wide(top.r) * .35).sort(size)[0];
+    const low = parts.filter(o => o !== top && o !== over && o.c !== over?.c && o.c !== skin && o.c !== top?.c && o.r.t > b + h * .9 && high(o.r) > h * .3).sort(size)[0];
+    return { skin: skin || undefined, top: top?.c, bottom: low?.c, ...(over ? { wear: 'apron', wearColor: over.c } : {}) };
+  }
+
+  /* ---------- putting the people in the picture ---------- */
+  function build(L, people, rect) {
+    const { back, people: crowd, front, hands } = L.g; hands.textContent = ''; crowd.removeAttribute('data-move');
+    const riding = people.some(p => p.w.pose === 'ride'); if (riding) while (front.firstChild) back.append(front.firstChild);
+    /* the counter: a wide thing in front of people */
+    const slabs = () => leaves(front).map(rect).filter(r => wide(r) > 430 && r.t < 960 && r.t > 380 && high(r) > 14); let sill = Math.min(...slabs().map(r => r.t));
+    if (Number.isFinite(sill) && (sill < 780 || sill > 900)) { const to = clamp(sill, 780, 900); front.setAttribute('transform', `translate(0 ${f1(to - sill)}) ${front.getAttribute('transform') || ''}`.trim()); sill = to; }
+    const counter = Number.isFinite(sill), solid = x => counter && leaves(front).map(rect).some(r => wide(r) > 200 && holds(r, x, sill + 105));
+    /* room for everyone */
+    const half = p => (p.w.pose === 'ride' ? 132 : ['wave', 'cheer'].includes(p.w.pose) ? 90 : ['give', 'point'].includes(p.w.pose) ? 92 : 66) * p.w.size, base = counter ? 1.56 : riding ? 1.4 : 1.5;
+    people.sort((a, b) => a.w.x - b.w.x); const need = people.reduce((n, p) => n + 2 * half(p), 0) * base, k = base * Math.min(1, 690 / need);
+    people.forEach((p, i) => { const q = people[i - 1], h = half(p) * k; p.x = Math.max(clamp(p.w.x, 14 + h, 706 - h), q ? q.x + half(q) * k + h : 0); });
+    for (let i = people.length - 1, edge = 706; i >= 0; i--) { const h = half(people[i]) * k; people[i].x = Math.min(people[i].x, edge - h); edge = people[i].x - h; }
+    const chins = [];
+    for (const p of people) {
+      const w = p.w, s = k * w.size, full = !solid(p.x), y = counter && !full ? sill - 88 * s : 1000 - 215 * s, still = counter && w.pose !== 'ride', a = w.pose === 'ride' ? null : arms(w, counter ? (sill - y) / s : 0), at = `translate(${f1(p.x)} ${f1(y)}) scale(${s.toFixed(4)})`;
+      const pivot = `${f1(p.x + 40 * w.wide * s)} ${f1(y + 46 * s)}`, live = a?.act ? `<g${a.wave ? ` data-move="wave" data-pivot="${pivot}"` : a.stir ? ` data-move="stir" data-pivot="${f1(p.x)} ${f1(y + 46 * s)}"` : ''}>${a.act}</g>` : '';
+      const g = el('g', { 'data-who': JSON.stringify({ ...w, x: Math.round(p.x) }), transform: at }), move = w.pose === 'ride' ? 'drive' : still ? '' : w.move || (w.pose === 'cheer' ? 'bounce' : ''); if (move) g.setAttribute('data-move', move);
+      if (p.behind) g.append(p.behind); g.append(...inside(a ? (full ? legs(w) : '') + a.still + neck(w) + torso(w) : rider(w)), p.head); if (live && !still) g.append(...inside(live)); crowd.append(g);
+      if (live && still) { const o = el('g', { 'data-arms': '1', transform: at }); o.append(...inside(live)); hands.append(o); }
+      chins.push({ l: p.x - 58 * s, r: p.x + 58 * s, t: y - 100 * s, b: y });
+    }
+    /* nothing in front of a face */
+    let set = front; while (set.children.length === 1 && set.firstElementChild.localName === 'g' && !set.firstElementChild.dataset.move) set = set.firstElementChild;
+    const clear = c => { const r = rect(c); if (area(r) <= 0 || c.dataset.move === 'steam') return; for (const f of chins) { const over = Math.max(0, Math.min(r.r, f.r) - Math.max(r.l, f.l)) * Math.max(0, Math.min(r.b, f.b) - Math.max(r.t, f.t)); if (over < area(f) * .08) continue;
+      const inner = [...c.children].filter(x => area(rect(x)) > 0); if (c.localName === 'g' && inner.length > 1 && (wide(r) > 430 || high(r) > 330)) { inner.forEach(clear); return; }
+      const down = f.b + 16 - r.t; if (r.b + down < 1010 && down < 190) { const o = el('g', { transform: `translate(0 ${f1(down)})` }); c.replaceWith(o); o.append(c); } else back.append(c); return; } };
+    [...set.children].forEach(clear);
+  }
+
+  /** Works through a drawing. look(who, mood) gives a cast member, by number or by id: { id, svg } or, from the character maker, { id, head, wear }.
+      want is the scene's description. mend rebuilds people that the AI drew whole. pose changes one person: { i, pose, hold, x, cast, mood, out }. add puts in more people. place changes the scenery: { back, front, extra }. fresh draws the cast again. */
+  function make(v, { look = () => null, want = '', mend = false, pose = null, add = [], place = null, fresh = false } = {}) {
+    const hit = new Set(); let n = 0;
+    measure(v, rect => {
+      const L = layersOf(v), asked = [...v.querySelectorAll('[data-person]')].filter(x => !x.parentElement.closest('[data-person]')), old = [...v.querySelectorAll('[data-who]')], people = [];
+      for (const g of asked) {
+        const d = g.dataset, ref = +d.ref, who = ref && look(ref), own = who?.svg, w = spec({ ...d, ...(who ? { ...who.wear, cast: who.id } : {}) }); let head = null, src = g;
+        if (who?.head) { hit.add(ref); g.remove(); people.push({ w, ...kitHead(who.head) }); continue; }
+        if (own) { src = el('g'); src.append(...[...new DOMParser().parseFromString(own, 'image/svg+xml').documentElement.children].map(x => document.importNode(x, true))); v.append(src); hit.add(ref); }
+        else src.removeAttribute('transform');
+        const all = leaves(src), f = faces(src, rect, all)[0]; if (f?.leaf && !d.skin || own && f?.leaf) w.skin = colour(fill(f.leaf, v), w.skin);
+        if (f) head = own ? takeWhole(src, f, rect) : takeHead(src, f, all, rect, f.leaf ? fill(f.leaf, v) : '', v); else head = wholeHead(src, rect);
+        src.remove(); g.remove(); people.push({ w, head: head || plainHead(w) });
+      }
+      /** A cast member as somebody in the picture, or null when the AI has yet to design them. */
+      const cast = w => { const who = w.cast && look(w.cast, w.mood); if (!who) return null; if (who.head) return { w: spec({ ...w, ...who.wear }), ...kitHead(who.head) }; if (!who.svg) return null;
+        const src = el('g'); src.append(...[...new DOMParser().parseFromString(who.svg, 'image/svg+xml').documentElement.children].map(x => document.importNode(x, true))); v.append(src); const f = faces(src, rect)[0], head = f ? takeWhole(src, f, rect) : wholeHead(src, rect), skin = f?.leaf && colour(fill(f.leaf, v), ''); src.remove(); return { w: skin ? { ...w, skin } : w, head: head || plainHead(w) }; };
+      old.forEach((g, i) => {
+        let w; try { w = spec(JSON.parse(g.getAttribute('data-who'))); } catch { return; }
+        const p = pose?.i === i ? pose : null, head = g.querySelector('[data-head]') || plainHead(w), behind = g.querySelector('[data-behind]'); g.remove(); if (p?.out) return;
+        if (p) { if (p.pose) { w.hold = FIRST[p.pose] || 'none'; w.move = ''; } for (const k of ['pose', 'hold', 'x', 'cast', 'mood']) if (p[k] !== undefined) w[k] = p[k]; }
+        people.push((fresh || p?.cast || p?.mood !== undefined) && cast(w) || { w, head, behind });
+      });
+      for (const a of add) { const w = spec(a); people.push(cast(w) || { w, head: plainHead(w) }); }
+      if (place) { const kept = v.querySelector('[data-extra]'); kept?.remove(); if (!L.labelled) { L.kids.forEach(x => x.isConnected && x.remove()); L.labelled = true; } for (const n of ['back', 'front']) if (place[n] !== undefined) { L.g[n].textContent = ''; L.g[n].removeAttribute('transform'); L.g[n].append(...inside(place[n])); } if (place.extra === undefined) L.extra = kept; else if (place.extra) { L.extra = el('g', { 'data-extra': '1' }); L.extra.append(...inside(place.extra)); } if (!people.length) L.join(); }
+      if (!people.length && mend) {
+        if (!L.labelled) label(L, rect);
+        const crowd = L.g.people; if (!crowd.isConnected) L.join();
+        const all = leaves(crowd), found = faces(crowd, rect, all), first = guess(want), gone = new Set();
+        found.forEach((f, i) => {
+          const skin = f.leaf ? fill(f.leaf, v) : '', head = takeHead(crowd, f, all, rect, skin, v), own = headParts(f, all, rect, skin, v), fw = wide(f.r);
+          const body = all.filter(x => { if (own.has(x)) return false; const r = rect(x); return mx(r) > f.r.l - fw * 1.6 && mx(r) < f.r.r + fw * 1.6; }); own.forEach(x => gone.add(x)); body.forEach(x => gone.add(x));
+          const w = spec({ x: mx(f.r), ...clothes(f, body, rect, v), ...(i ? { pose: 'stand' } : first) }); people.push({ w, head });
+        });
+        if (people.some(p => p.w.pose === 'ride')) for (const s of v.querySelectorAll('[data-move=spin]')) { let g = s; while (g.parentElement && !g.parentElement.hasAttribute('data-layer') && g.parentElement !== L.box && wide(rect(g.parentElement)) < 560) g = g.parentElement; if (s.isConnected) leaves(g).forEach(x => gone.add(x)); }
+        if (first.pose === 'phone') for (const x of leaves(L.g.front)) { const r = rect(x); if (wide(r) < 280 && high(r) < 400 && found.some(f => holds(r, mx(f.r), my(f.r)) || holds(f.r, mx(r), my(r)))) gone.add(x); }
+        gone.forEach(x => x.remove()); crowd.querySelectorAll('g').forEach(x => { if (!x.querySelector(DRAWN)) x.remove(); });
+      } else if (people.length && !L.labelled) { for (const x of L.kids) if (x.isConnected) { const r = rect(x); L.g[area(r) > 0 && r.t > 760 && r.t < 960 && !(wide(r) > 640 && r.b > 1200) ? 'front' : 'back'].append(x); } }
+      n = people.length; if (n) { L.join(); build(L, people, rect); } /* rain falls in front of everybody, the rest stays behind them */ const extra = L.extra || v.querySelector('[data-extra]'); if (extra) (extra.querySelector('[data-move=rain]') ? L.box : L.g.back).append(extra); if (!n) return; v.setAttribute('data-stack', 'behind');
+    });
+    return { n, hit };
+  }
+  /** A head from the cast: nothing in it is left out. */
+  function takeWhole(g, f, rect) {
+    const r = f.r, box = mix(leaves(g).map(rect).filter(q => area(q) > 0)), k = Math.min(100 / high(r), 118 / wide(r), 175 / Math.max(1, r.b - box.t), 190 / wide(box)), e = el('g', { 'data-head': '1', transform: `translate(${f1(-mx(r) * k)} ${f1(-r.b * k + 1)}) scale(${k.toFixed(4)})` });
+    e.append(...[...g.childNodes].map(x => x.cloneNode(true))); return e;
+  }
+  /** A head from the character maker, which is drawn to size: { back, front }. */
+  const kitHead = h => { const f = el('g', { 'data-head': '1' }), b = h.back ? el('g', { 'data-behind': '1' }) : null; f.append(...inside(h.front)); b?.append(...inside(h.back)); return { head: f, behind: b }; };
+  /** One whole person on their own, for the character maker. */
+  function figure(wear, head, pose = 'stand', hold) { const w = spec({ pose, hold, ...wear }), a = w.pose === 'ride' ? null : arms(w, 0); return head.back + (a ? legs(w) + a.still + neck(w) + torso(w) : rider(w)) + head.front + (a?.act || ''); }
+  return { make, guess, figure, POSES, HOLDS, list: text => [...new DOMParser().parseFromString(text, 'image/svg+xml').querySelectorAll('[data-who]')].map(g => { try { return JSON.parse(g.getAttribute('data-who')); } catch { return {}; } }) };
+})();
+</script>
+<script>
+/* The character maker: ready-made parts for heads and clothes, ready-made people and places, all drawn here, so no AI allowance is used.
+   A head is drawn around the chin at (0,0), 100 high to the top of the skull, the way body.js wants it. */
+window.Kit = (() => {
+  const SKIN = ['#fbe0c8', '#f3c9a5', '#e9b48c', '#e3a878', '#cf8f5f', '#b1744a', '#8a5636', '#623b26'];
+  const HAIR = ['#1f1a1a', '#3a2620', '#5b3520', '#8b5a2b', '#c08a3e', '#e3c06a', '#a33b26', '#8d939e', '#e6e8ec', '#2f5fa8', '#d65f8f'];
+  const EYES = ['#2a1c17', '#5b3520', '#8b5a2b', '#3f7a4a', '#2f6fb0', '#6a7486', '#7a4aa0'];
+  const CLOTH = ['#d8321f', '#ffc72e', '#14264a', '#ffffff', '#1f2430', '#2f7d3b', '#3d8fd1', '#e98a2b', '#e67fa5', '#7a4aa0', '#8b5a2b', '#9aa3b2'];
+  /* key: [label, group, { value: name } or a list of colours] */
+  const PARTS = {
+    face: ['รูปหน้า', 'หน้า', { oval: 'รูปไข่', round: 'กลม', square: 'เหลี่ยม', long: 'ยาว', heart: 'คางแหลม', chubby: 'แก้มป่อง' }],
+    skin: ['สีผิว', 'หน้า', SKIN],
+    cheek: ['แก้ม', 'หน้า', { none: 'เรียบ', blush: 'แก้มแดง', freckle: 'กระ', mole: 'ไฝ', wrinkle: 'ริ้วรอย' }],
+    ears: ['หู', 'หน้า', { normal: 'ปกติ', big: 'ใหญ่', small: 'เล็ก', pointy: 'แหลม', ring: 'ใส่ต่างหู', stud: 'ต่างหูเม็ด' }],
+    hair: ['ทรงผม', 'ผม', { short: 'สั้นเรียบ', side: 'แสกข้าง', spiky: 'ตั้ง', undercut: 'อันเดอร์คัต', curly: 'หยิก', bowl: 'หน้าม้า', receding: 'เถิก', bald: 'ไม่มีผม', bob: 'บ๊อบ', bangs: 'บ๊อบหน้าม้า', long: 'ยาวตรง', wavy: 'ยาวลอน', pony: 'หางม้า', twin: 'แกละสองข้าง', bun: 'มวย', topknot: 'จุก', afro: 'ฟู' }],
+    hairColor: ['สีผม', 'ผม', HAIR],
+    beard: ['หนวดเครา', 'ผม', { none: 'ไม่มี', moustache: 'หนวด', goatee: 'เคราแพะ', full: 'เคราเต็ม', stubble: 'ตอหนวด' }],
+    eyes: ['ดวงตา', 'ตา', { dot: 'จุดกลม', round: 'กลมโต', almond: 'เรียว', sleepy: 'ง่วง', happy: 'ยิ้มหยี', sparkle: 'เป็นประกาย', lash: 'ขนตางอน', sharp: 'คม' }],
+    eyeColor: ['สีตา', 'ตา', EYES],
+    brows: ['คิ้ว', 'ตา', { normal: 'ปกติ', thick: 'หนา', thin: 'บาง', arch: 'โก่ง', angry: 'ดุ', worry: 'กังวล', none: 'ไม่มี' }],
+    glasses: ['แว่น', 'ตา', { none: 'ไม่ใส่', round: 'กลม', square: 'เหลี่ยม', sun: 'กันแดด' }],
+    nose: ['จมูก', 'จมูก ปาก', { small: 'เล็ก', button: 'กลม', long: 'โด่ง', wide: 'กว้าง', pointed: 'แหลม', none: 'ไม่มี' }],
+    mouth: ['ปาก', 'จมูก ปาก', { smile: 'ยิ้ม', grin: 'ยิ้มเห็นฟัน', open: 'อ้าปาก', small: 'เล็ก', flat: 'เฉย', sad: 'เศร้า', lips: 'ทาปาก', tongue: 'แลบลิ้น' }],
+    hat: ['หมวกและเครื่องประดับผม', 'หมวก', { none: 'ไม่ใส่', cap: 'หมวกแก๊ป', helmet: 'หมวกกันน็อก', chef: 'หมวกเชฟ', straw: 'งอบ', bandana: 'ผ้าโพกผม', beanie: 'หมวกไหมพรม', hijab: 'ฮิญาบ', headphone: 'หูฟัง', bow: 'โบ', flower: 'ดอกไม้' }],
+    hatColor: ['สีหมวก', 'หมวก', CLOTH],
+    kind: ['เสื้อ', 'เสื้อ', { tee: 'เสื้อยืด', shirt: 'เชิ้ต', polo: 'โปโล', hoodie: 'ฮู้ด', tank: 'แขนกุด', dress: 'เดรส' }],
+    top: ['สีเสื้อ', 'เสื้อ', CLOTH],
+    sleeve: ['แขนเสื้อ', 'เสื้อ', { short: 'สั้น', long: 'ยาว' }],
+    pattern: ['ลายเสื้อ', 'เสื้อ', { none: 'เรียบ', stripes: 'ลายขวาง', dots: 'ลายจุด', flower: 'ลายดอก', check: 'ลายตาราง' }],
+    wear: ['ใส่ทับ', 'เสื้อ', { none: 'ไม่มี', apron: 'ผ้ากันเปื้อน', vest: 'เสื้อกั๊กไรเดอร์' }],
+    wearColor: ['สีที่ใส่ทับ', 'เสื้อ', CLOTH],
+    neckwear: ['คอ', 'เสื้อ', { none: 'ไม่มี', necklace: 'สร้อย', scarf: 'ผ้าพันคอ', lanyard: 'สายคล้องบัตร' }],
+    build: ['ลำตัว', 'ตัว แขน ขา', { slim: 'ผอม', normal: 'ปกติ', big: 'ท้วม' }],
+    height: ['ความสูง', 'ตัว แขน ขา', { kid: 'เด็ก', short: 'เตี้ย', normal: 'ปกติ', tall: 'สูง' }],
+    wrist: ['แขนและมือ', 'ตัว แขน ขา', { none: 'เปล่า', watch: 'นาฬิกา', bracelet: 'กำไล', gloves: 'ถุงมือ' }],
+    legs: ['ช่วงขา', 'ตัว แขน ขา', { pants: 'กางเกงขายาว', shorts: 'ขาสั้น', skirt: 'กระโปรง', sarong: 'ผ้าถุง' }],
+    bottom: ['สีช่วงขา', 'ตัว แขน ขา', CLOTH],
+    shoes: ['รองเท้า', 'ตัว แขน ขา', { sneaker: 'ผ้าใบ', sandal: 'แตะ', boot: 'บูต' }],
+    shoeColor: ['สีรองเท้า', 'ตัว แขน ขา', CLOTH],
+  };
+  const BASE = { face: 'oval', skin: SKIN[3], cheek: 'none', ears: 'normal', hair: 'short', hairColor: HAIR[0], beard: 'none', eyes: 'round', eyeColor: EYES[0], brows: 'normal', glasses: 'none', nose: 'small', mouth: 'smile', hat: 'none', hatColor: CLOTH[0], kind: 'tee', top: CLOTH[0], sleeve: 'short', pattern: 'none', wear: 'none', wearColor: CLOTH[3], neckwear: 'none', build: 'normal', height: 'normal', wrist: 'none', legs: 'pants', bottom: CLOTH[2], shoes: 'sneaker', shoeColor: CLOTH[4] };
+  const PEOPLE = {
+    aunt: ['ป้าขายข้าวแกง', { face: 'chubby', cheek: 'blush', hair: 'bun', eyes: 'happy', mouth: 'grin', ears: 'stud', top: CLOTH[0], pattern: 'flower', wear: 'apron', wearColor: CLOTH[1], build: 'big', legs: 'sarong', bottom: CLOTH[9], shoes: 'sandal' }],
+    uncle: ['ลุงร้านตามสั่ง', { face: 'square', skin: SKIN[4], cheek: 'wrinkle', hair: 'receding', hairColor: HAIR[7], beard: 'moustache', brows: 'thick', nose: 'wide', eyes: 'dot', top: CLOTH[3], wear: 'apron', wearColor: CLOTH[2], build: 'big', bottom: CLOTH[4] }],
+    rider: ['ไรเดอร์หนุ่ม', { skin: SKIN[4], hair: 'undercut', hat: 'helmet', hatColor: CLOTH[0], eyes: 'almond', mouth: 'grin', top: CLOTH[2], sleeve: 'long', wear: 'vest', wearColor: CLOTH[1], wrist: 'watch', bottom: CLOTH[4], shoeColor: CLOTH[3] }],
+    riderF: ['ไรเดอร์สาว', { face: 'heart', skin: SKIN[2], hair: 'pony', hat: 'helmet', hatColor: CLOTH[1], eyes: 'lash', mouth: 'smile', top: CLOTH[4], sleeve: 'long', wear: 'vest', wearColor: CLOTH[0], bottom: CLOTH[2], shoeColor: CLOTH[0], build: 'slim' }],
+    owner: ['เจ้าของร้านหนุ่ม', { hair: 'side', hairColor: HAIR[1], eyes: 'round', glasses: 'round', kind: 'shirt', top: CLOTH[6], wear: 'apron', wearColor: CLOTH[4], sleeve: 'long' }],
+    girl: ['แม่ค้าสาว', { face: 'heart', skin: SKIN[1], cheek: 'blush', hair: 'bangs', hairColor: HAIR[2], eyes: 'sparkle', brows: 'thin', mouth: 'lips', top: CLOTH[8], wear: 'apron', wearColor: CLOTH[3], build: 'slim', legs: 'skirt', bottom: CLOTH[2] }],
+    muslim: ['แม่ค้าฮิญาบ', { face: 'round', skin: SKIN[2], cheek: 'blush', hat: 'hijab', hatColor: CLOTH[6], eyes: 'lash', mouth: 'smile', top: CLOTH[7], sleeve: 'long', wear: 'apron', wearColor: CLOTH[3], legs: 'sarong', bottom: CLOTH[2] }],
+    student: ['ลูกค้านักศึกษา', { face: 'round', skin: SKIN[1], hair: 'long', hairColor: HAIR[1], eyes: 'sparkle', glasses: 'square', kind: 'shirt', top: CLOTH[3], neckwear: 'lanyard', legs: 'skirt', bottom: CLOTH[4], build: 'slim' }],
+    office: ['ลูกค้าออฟฟิศ', { face: 'long', skin: SKIN[2], hair: 'side', eyes: 'almond', brows: 'thick', mouth: 'small', kind: 'polo', top: CLOTH[5], wrist: 'watch', neckwear: 'lanyard' }],
+    granny: ['คุณยาย', { face: 'chubby', cheek: 'wrinkle', hair: 'bun', hairColor: HAIR[8], eyes: 'happy', glasses: 'round', brows: 'thin', kind: 'shirt', top: CLOTH[9], pattern: 'dots', legs: 'sarong', bottom: CLOTH[10], height: 'short', shoes: 'sandal', neckwear: 'necklace' }],
+    kid: ['เด็กน้อย', { face: 'round', cheek: 'blush', hair: 'bowl', eyes: 'sparkle', brows: 'thin', nose: 'button', mouth: 'tongue', top: CLOTH[1], pattern: 'stripes', legs: 'shorts', bottom: CLOTH[6], height: 'kid', shoeColor: CLOTH[0] }],
+    cool: ['หนุ่มริมทะเล', { skin: SKIN[5], hair: 'curly', beard: 'goatee', glasses: 'sun', mouth: 'grin', kind: 'shirt', top: CLOTH[7], pattern: 'flower', legs: 'shorts', bottom: CLOTH[3], shoes: 'sandal' }],
+  };
+  const MOODS = { '': 'ตามตัวละคร', happy: 'ดีใจ', sad: 'เศร้า', shock: 'ตกใจ', worry: 'กังวล', angry: 'โกรธ' };
+  const FEEL = { happy: { eyes: 'happy', brows: 'arch', mouth: 'grin' }, sad: { brows: 'worry', mouth: 'sad', tear: true }, shock: { eyes: 'round', brows: 'arch', mouth: 'open' }, worry: { brows: 'worry', mouth: 'flat', sweat: true }, angry: { brows: 'angry', mouth: 'sad' } };
+  const clean = k => { const o = { ...BASE }; for (const n in PARTS) { const v = k?.[n], c = PARTS[n][2]; if (Array.isArray(c) ? /^#[0-9a-f]{6}$/i.test(v || '') : c[v]) o[n] = v; } return o; };
+  const both = s => `<g transform="translate(-18 -48) scale(-1 1)">${s}</g><g transform="translate(18 -48)">${s}</g>`;
+  const line = (d, c, w, more = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+
+  const FACES = {
+    oval: 'M-43 -60Q-43 -100 0 -100Q43 -100 43 -60V-44Q41 0 0 0Q-41 0 -43 -44Z', round: 'M-47 -50C-47 -82 -28 -100 0 -100C28 -100 47 -82 47 -50C47 -20 28 0 0 0C-28 0 -47 -20 -47 -50Z',
+    square: 'M-44 -64Q-44 -100 0 -100Q44 -100 44 -64V-28Q42 0 18 0H-18Q-42 0 -44 -28Z', long: 'M-38 -62Q-38 -100 0 -100Q38 -100 38 -62V-34Q34 0 0 0Q-34 0 -38 -34Z',
+    heart: 'M-45 -62Q-45 -100 0 -100Q45 -100 45 -62Q44 -30 12 -4Q0 4 -12 -4Q-44 -30 -45 -62Z', chubby: 'M-42 -64Q-42 -100 0 -100Q42 -100 42 -64Q54 -38 44 -16Q34 0 0 0Q-34 0 -44 -16Q-54 -38 -42 -64Z',
+  };
+  const PULLED = 'M-47 -50Q-54 -114 0 -114Q54 -114 47 -50L43 -58Q36 -84 0 -90Q-36 -84 -43 -58Z';
+  const SIDE = 'M-47 -48Q-56 -112 4 -114Q56 -110 47 -48L42 -58Q40 -76 26 -86Q0 -72 -36 -66Q-42 -62 -43 -48Z';
+  const FRINGE = 'M-50 -42Q-56 -114 0 -114Q56 -114 50 -42L43 -44V-68Q22 -74 0 -72Q-22 -74 -43 -68V-44Z';
+  const PART = 'M0 -114Q-58 -114 -51 -26Q-46 -48 -42 -58Q-26 -68 0 -96Q26 -68 42 -58Q46 -48 51 -26Q58 -114 0 -114Z';
+  const curls = (l, c) => l.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+  /** [behind the neck, over the face] */
+  function hair(k, c) {
+    const p = d => `<path d="${d}" fill="${c}"/>`, shine = line('M-26 -100Q-10 -109 10 -107', '#fff', 5, 'stroke-opacity=".22"');
+    switch (k) {
+      case 'bald': return ['', line('M-20 -92Q-8 -97 4 -95', '#fff', 5, 'stroke-opacity=".3"')];
+      case 'side': return ['', p(SIDE) + shine];
+      case 'spiky': return ['', p('M-47 -50L-56 -82L-45 -82L-48 -108L-27 -101L-16 -126L-2 -106L14 -128L22 -104L43 -114L42 -90L56 -84L47 -50L42 -62Q38 -80 24 -85L12 -76L2 -86L-10 -76L-22 -85Q-40 -78 -42 -62Z')];
+      case 'undercut': return ['', `<path d="M-46 -48L-47 -82H47L46 -48L41 -62V-82H-41V-62Z" fill="${c}" fill-opacity=".55"/>` + p('M-45 -78Q-52 -118 6 -122Q54 -118 46 -80Q20 -94 -45 -78Z') + shine];
+      case 'curly': return ['', p(PULLED) + curls([[-46, -66, 12], [-44, -84, 13], [-32, -100, 14], [-13, -110, 14], [8, -111, 14], [28, -103, 14], [42, -87, 13], [46, -68, 12], [-24, -86, 10], [-5, -91, 11], [16, -89, 11], [32, -78, 9]], c)];
+      case 'bowl': return ['', p(FRINGE) + shine];
+      case 'receding': return ['', p('M-46 -44Q-56 -84 -32 -100Q-38 -74 -43 -48ZM46 -44Q56 -84 32 -100Q38 -74 43 -48Z') + line('M-14 -98Q0 -106 16 -99M-8 -94Q2 -99 12 -95', c, 2.5)];
+      case 'bob': return [p('M-55 -8Q-66 -116 0 -116Q66 -116 55 -8Q46 0 34 -4H-34Q-46 0 -55 -8Z'), p(SIDE) + shine];
+      case 'bangs': return [p('M-55 -8Q-66 -116 0 -116Q66 -116 55 -8Q46 0 34 -4H-34Q-46 0 -55 -8Z'), p(FRINGE) + shine];
+      case 'long': return [p('M-55 50Q-66 -116 0 -116Q66 -116 55 50Q28 58 0 56Q-28 58 -55 50Z'), p(PART) + shine];
+      case 'wavy': return [p('M0 -116Q-60 -116 -56 -54Q-68 -34 -56 -14Q-68 6 -56 24Q-64 44 -44 54Q0 60 44 54Q64 44 56 24Q68 6 56 -14Q68 -34 56 -54Q60 -116 0 -116Z'), p(PART) + p('M-51 -30Q-60 -16 -49 -4Q-44 -18 -46 -34ZM51 -30Q60 -16 49 -4Q44 -18 46 -34Z') + shine];
+      case 'pony': return [p('M20 -108Q92 -112 80 -34Q76 4 54 18Q64 -26 46 -62Z'), p(SIDE) + shine];
+      case 'twin': return [p('M-40 -86Q-92 -86 -76 -22Q-72 2 -58 12Q-62 -30 -44 -54ZM40 -86Q92 -86 76 -22Q72 2 58 12Q62 -30 44 -54Z') + curls([[-50, -74, 6], [50, -74, 6]], '#d8321f'), p(PART) + shine];
+      case 'bun': return ['', `<circle cy="-122" r="21" fill="${c}"/><path d="M-15 -109Q0 -103 15 -109" stroke="#000" stroke-opacity=".25" stroke-width="4" fill="none"/>` + p(PULLED) + shine];
+      case 'topknot': return ['', `<path d="M-46 -48L-47 -82H47L46 -48L41 -62V-82H-41V-62Z" fill="${c}" fill-opacity=".55"/><ellipse cy="-119" rx="13" ry="14" fill="${c}"/>` + p('M-45 -76Q-46 -112 0 -112Q46 -112 45 -76Q0 -96 -45 -76Z')];
+      case 'afro': return [curls([[0, -84, 52], [-42, -72, 28], [42, -72, 28], [-36, -108, 24], [36, -108, 24], [0, -124, 24]], c), p(PULLED) + curls([[-30, -84, 11], [-12, -90, 11], [8, -91, 11], [28, -85, 11]], c)];
+      default: return ['', p('M-48 -48Q-54 -114 0 -114Q54 -114 48 -48L43 -56Q42 -78 30 -83Q0 -88 -30 -83Q-42 -78 -43 -56Z') + shine];
+    }
+  }
+  function eye(k, c, skin) {
+    const iris = (r, y = 0) => `<circle cy="${y}" r="${r}" fill="${c}"/><circle cy="${y}" r="${(r * .5).toFixed(1)}" fill="#14100f"/><circle cx="${(r * .35).toFixed(1)}" cy="${(y - r * .4).toFixed(1)}" r="${(r * .32).toFixed(1)}" fill="#fff"/>`, lid = d => line(d, '#2a1c17', 3);
+    switch (k) {
+      case 'dot': return `<circle r="5.8" fill="${c}"/><circle cx="2" cy="-2" r="1.8" fill="#fff"/>`;
+      case 'almond': return `<path d="M-11 1Q0 -11 12 -1Q1 9 -11 1Z" fill="#fff"/>${iris(5)}${lid('M-11 1Q0 -11 12 -1')}`;
+      case 'sleepy': return `<ellipse rx="10" ry="9" fill="#fff"/>${iris(5.6, 2)}<path d="M-11 0Q-10 -11 0 -11Q10 -11 11 0Z" fill="${skin}"/>${lid('M-11 0H11')}`;
+      case 'happy': return line('M-9 3Q0 -9 9 3', '#2a1c17', 4);
+      case 'sparkle': return `<ellipse rx="11" ry="12.5" fill="#fff"/><circle r="9" fill="${c}"/><circle r="5" fill="#14100f"/><circle cx="3.5" cy="-4" r="3.4" fill="#fff"/><circle cx="-3.5" cy="4" r="1.8" fill="#fff"/>${lid('M-11 -4Q0 -16 11 -4')}`;
+      case 'lash': return `<ellipse rx="10" ry="10.5" fill="#fff"/>${iris(6.4)}${lid('M-10 -4Q0 -14 10 -4L16 -10M7 -8L11 -15')}`;
+      case 'sharp': return `<path d="M-10 -2L12 -8Q10 7 -2 6Q-9 4 -10 -2Z" fill="#fff"/>${iris(5)}${lid('M-11 -2L13 -9')}`;
+      default: return `<ellipse rx="9.5" ry="10.5" fill="#fff"/>${iris(6.4)}`;
+    }
+  }
+  const BROW = { normal: ['M-9 0Q1 -6 11 0', 4], thick: ['M-10 1Q1 -6 12 0', 7.5], thin: ['M-9 0Q1 -5 11 0', 2.2], arch: ['M-9 -2Q2 -13 12 -2', 3.6], angry: ['M-11 5L10 -5', 5.5], worry: ['M-11 -6Q0 -4 10 4', 4] };
+  const NOSE = { small: ['M-4 -33Q0 -29 4 -33', 3], long: ['M1 -52Q7 -36 5 -32Q1 -28 -5 -32', 3], wide: ['M-9 -33Q-7 -28 -2 -31Q0 -28 2 -31Q7 -28 9 -33', 3.2], pointed: ['M0 -46L6 -32H-2', 3] };
+  function mouth(k) {
+    const m = '#7d2320';
+    switch (k) {
+      case 'grin': return `<path d="M-16 -24H16Q14 -6 0 -6Q-14 -6 -16 -24Z" fill="${m}"/><path d="M-15 -24H15L13 -17H-13Z" fill="#fff"/>`;
+      case 'open': return `<ellipse cy="-15" rx="8.5" ry="10" fill="${m}"/><ellipse cy="-9" rx="5" ry="3.6" fill="#e5675f"/>`;
+      case 'small': return line('M-6 -18Q0 -13 6 -18', m, 3.5);
+      case 'flat': return line('M-10 -16H10', m, 3.8);
+      case 'sad': return line('M-11 -11Q0 -22 11 -11', m, 3.8);
+      case 'lips': return '<path d="M-13 -18Q-6 -25 0 -21Q6 -25 13 -18Q0 -5 -13 -18Z" fill="#d23b4b"/><path d="M-12 -18Q0 -15 12 -18" fill="none" stroke="#8d1f2d" stroke-width="2"/>';
+      case 'tongue': return `<path d="M-13 -22H13Q12 -9 0 -9Q-12 -9 -13 -22Z" fill="${m}"/><path d="M-6 -14H7V-6Q0 2 -6 -6Z" fill="#ef7c86"/>`;
+      default: return `<path d="M-14 -21Q0 -3 14 -21Q0 -15 -14 -21Z" fill="${m}" stroke="${m}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    }
+  }
+  function hat(k, c) {
+    const dark = d => `<path d="${d}" fill="#000" fill-opacity=".16"/>`;
+    switch (k) {
+      case 'cap': return `<path d="M-51 -66Q-54 -118 0 -118Q54 -118 51 -66Z" fill="${c}"/><path d="M-48 -72Q0 -88 48 -72Q64 -62 50 -57Q0 -72 -50 -57Q-64 -62 -48 -72Z" fill="${c}"/>${dark('M-48 -72Q0 -88 48 -72Q64 -62 50 -57Q0 -72 -50 -57Q-64 -62 -48 -72Z')}<circle cy="-117" r="4" fill="${c}"/>`;
+      case 'helmet': return `<path d="M-57 -36Q-66 -124 0 -124Q66 -124 57 -36L46 -36Q47 -78 0 -80Q-47 -78 -46 -36Z" fill="${c}"/>${dark('M20 -122Q66 -114 57 -36L46 -36Q47 -70 28 -76Z')}<path d="M-9 -124H9V-80H-9Z" fill="#fff" fill-opacity=".85"/>${line('M-49 -36Q-40 -4 -16 3M49 -36Q40 -4 16 3', '#2a2f3d', 4)}`;
+      case 'chef': return `${curls([[-26, -120, 21], [26, -120, 21], [0, -128, 25]], '#fff')}<path d="M-44 -112H44V-78Q0 -92 -44 -78Z" fill="#fff"/><path d="M-44 -90Q0 -104 44 -90V-78Q0 -92 -44 -78Z" fill="#d9dde6"/>`;
+      case 'straw': return `<path d="M-84 -66Q-32 -92 0 -132Q32 -92 84 -66Q0 -92 -84 -66Z" fill="#e2bd6e"/><path d="M-84 -66Q0 -92 84 -66Q0 -58 -84 -66Z" fill="#b98a3e"/>${line('M-52 -80Q0 -100 52 -80M-28 -98Q0 -110 28 -98', '#b98a3e', 2.5)}`;
+      case 'bandana': return `<path d="M-49 -64Q-54 -117 0 -117Q54 -117 49 -64Q0 -92 -49 -64Z" fill="${c}"/>${curls([[-28, -92, 3.5], [-6, -104, 3.5], [16, -96, 3.5], [36, -84, 3.5]], '#fff')}<path d="M46 -72L70 -80L62 -64L72 -52L48 -62Z" fill="${c}"/>`;
+      case 'beanie': return `<circle cy="-124" r="11" fill="#fff"/><path d="M-50 -72Q-54 -119 0 -119Q54 -119 50 -72Z" fill="${c}"/><path d="M-52 -84Q0 -98 52 -84V-66Q0 -80 -52 -66Z" fill="${c}"/>${dark('M-52 -84Q0 -98 52 -84V-66Q0 -80 -52 -66Z')}`;
+      case 'hijab': return `<path fill-rule="evenodd" d="M-52 16Q-68 -120 0 -120Q68 -120 52 16Q28 44 0 40Q-28 44 -52 16ZM-37 -50Q-38 -86 0 -88Q38 -86 37 -50Q34 -4 0 -2Q-34 -4 -37 -50Z" fill="${c}"/>${line('M-36 2Q0 26 40 6', '#000', 3, 'stroke-opacity=".18"')}`;
+      case 'headphone': return `${line('M-50 -52Q-54 -120 0 -120Q54 -120 50 -52', '#2a2f3d', 8)}<rect x="-60" y="-62" width="17" height="32" rx="8" fill="${c}"/><rect x="43" y="-62" width="17" height="32" rx="8" fill="${c}"/>`;
+      case 'bow': return `<path d="M26 -108L4 -122V-94ZM26 -108L48 -122V-94Z" fill="${c}"/><circle cx="26" cy="-108" r="6" fill="${c}"/><circle cx="26" cy="-108" r="6" fill="#000" fill-opacity=".18"/>`;
+      case 'flower': return `<g transform="translate(36 -92)">${curls([[0, -9, 7], [8.6, -2.8, 7], [5.3, 7.3, 7], [-5.3, 7.3, 7], [-8.6, -2.8, 7]], c)}<circle r="5" fill="#ffd95a"/></g>`;
+      default: return '';
+    }
+  }
+  /** The head of a character: { back, front } as SVG pieces. */
+  function head(kit, mood) {
+    const k = { ...clean(kit), ...FEEL[mood] }, c = k.hairColor, w = { oval: 43, round: 47, square: 44, long: 38, heart: 45, chubby: 45 }[k.face], er = { big: 14, small: 7 }[k.ears] || 10;
+    const under = /^(cap|helmet|chef|straw|bandana|beanie)$/.test(k.hat), swap = { spiky: 'short', curly: 'short', bun: 'short', topknot: 'undercut', afro: 'short' };
+    let [back, front] = k.hat === 'hijab' ? ['', ''] : hair(under ? swap[k.hair] || k.hair : k.hair, c);
+    const ear = s => k.ears === 'pointy' ? `<path d="M${s * (w - 5)} -34L${s * (w + 19)} -66L${s * (w - 3)} -56Z" fill="${k.skin}"/>` : `<circle cx="${s * w}" cy="-45" r="${er}" fill="${k.skin}"/><circle cx="${s * (w + 1)}" cy="-45" r="${er * .5}" fill="#000" fill-opacity=".1"/>`;
+    const ring = s => k.ears === 'ring' ? `<circle cx="${s * (w + 2)}" cy="-28" r="6" fill="none" stroke="#e9b93a" stroke-width="3"/>` : k.ears === 'stud' ? `<circle cx="${s * (w + 1)}" cy="-36" r="3.4" fill="#ffe08a"/>` : '';
+    const cheek = { blush: '<ellipse cx="-29" cy="-29" rx="8" ry="5" fill="#ef6f6c" fill-opacity=".4"/><ellipse cx="29" cy="-29" rx="8" ry="5" fill="#ef6f6c" fill-opacity=".4"/>', freckle: curls([[-31, -32, 1.6], [-26, -28, 1.6], [-33, -26, 1.6], [31, -32, 1.6], [26, -28, 1.6], [33, -26, 1.6]], '#9a5a33'), mole: '<circle cx="21" cy="-24" r="2.4" fill="#3a2620"/>', wrinkle: line('M-31 -34Q-34 -31 -31 -27M31 -34Q34 -31 31 -27M-21 -28Q-24 -20 -21 -14M21 -28Q24 -20 21 -14M-10 -80H10', '#000', 2, 'stroke-opacity=".22"') }[k.cheek] || '';
+    const beard = { moustache: `<path d="M0 -29Q-12 -34 -21 -23Q-10 -21 0 -25Q10 -21 21 -23Q12 -34 0 -29Z" fill="${c}"/>`, goatee: `<path d="M-10 -5Q0 -10 10 -5Q9 9 0 11Q-9 9 -10 -5Z" fill="${c}"/>`, full: `<path fill-rule="evenodd" d="M${-w + 1} -44Q${-w + 6} -30 -20 -31Q0 -36 20 -31Q${w - 6} -30 ${w - 1} -44Q${w - 1} 9 0 9Q${-w + 1} 9 ${-w + 1} -44ZM-18 -25H18Q16 -4 0 -4Q-16 -4 -18 -25Z" fill="${c}"/>`, stubble: `<path d="M${-w + 4} -34Q-20 -26 0 -28Q20 -26 ${w - 4} -34Q${w - 6} -1 0 -1Q${-w + 6} -1 ${-w + 4} -34Z" fill="${c}" fill-opacity=".18"/>` }[k.beard] || '';
+    const glass = { round: '<circle cx="-18" cy="-48" r="15" fill="#fff" fill-opacity=".14" stroke="#2a2f3d" stroke-width="3.5"/><circle cx="18" cy="-48" r="15" fill="#fff" fill-opacity=".14" stroke="#2a2f3d" stroke-width="3.5"/>', square: '<rect x="-34" y="-60" width="30" height="24" rx="5" fill="#fff" fill-opacity=".14" stroke="#2a2f3d" stroke-width="3.5"/><rect x="4" y="-60" width="30" height="24" rx="5" fill="#fff" fill-opacity=".14" stroke="#2a2f3d" stroke-width="3.5"/>', sun: '<path d="M-36 -60H-3Q-4 -36 -19 -36Q-34 -36 -36 -60ZM36 -60H3Q4 -36 19 -36Q34 -36 36 -60Z" fill="#1c2436"/><path d="M-30 -56L-20 -56L-28 -44Z" fill="#fff" fill-opacity=".25"/>' }[k.glasses];
+    const n = NOSE[k.nose], b = BROW[k.brows];
+    front = ear(-1) + ear(1) + `<path d="${FACES[k.face]}" fill="${k.skin}"/>` + ring(-1) + ring(1) + cheek + (k.beard === 'moustache' ? '' : beard)
+      + (k.nose === 'button' ? '<ellipse cy="-33" rx="6.5" ry="5.5" fill="#000" fill-opacity=".14"/>' : n ? line(n[0], '#000', n[1], 'stroke-opacity=".3"') : '')
+      + `<g data-move="blink">${both(eye(k.eyes, k.eyeColor, k.skin))}</g><g data-move="talk">${mouth(k.mouth)}</g>` + (k.beard === 'moustache' ? beard : '')
+      + (b ? `<g transform="translate(-18 -65) scale(-1 1)">${line(b[0], k.hair === 'bald' ? '#3a2620' : c, b[1])}</g><g transform="translate(18 -65)">${line(b[0], k.hair === 'bald' ? '#3a2620' : c, b[1])}</g>` : '')
+      + front + (glass ? glass + (k.glasses === 'sun' ? '' : line('M-4 -50Q0 -53 4 -50', '#2a2f3d', 3.5)) : '') + hat(k.hat, k.hatColor)
+      + (k.tear ? '<path d="M-27 -36Q-35 -24 -27 -20Q-19 -24 -27 -36Z" fill="#6fc3f0"/>' : '') + (k.sweat ? '<path d="M37 -84Q28 -70 37 -65Q46 -70 37 -84Z" fill="#6fc3f0"/>' : '');
+    return { back, front };
+  }
+  /** The clothes and the build, in the words of body.js. */
+  const wear = kit => { const k = clean(kit); return { skin: k.skin, kind: k.kind, top: k.top, bottom: k.bottom, sleeve: k.sleeve, pattern: k.pattern, wear: k.wear, wearColor: k.wearColor, neckwear: k.neckwear, build: k.build, wide: undefined, size: { kid: .72, short: .9, normal: 1, tall: 1.1 }[k.height], wrist: k.wrist, legs: k.legs, shoes: k.shoes, shoeColor: k.shoeColor }; };
+  const wrap = (kit, mood) => { const h = head(kit, mood); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g transform="translate(100 174) scale(1.18)">${h.back}${h.front}</g></svg>`; };
+  const name = (part, v) => { const c = PARTS[part][2]; return Array.isArray(c) ? '' : c[v]; };
+  const COLOUR = { '#d8321f': 'แดง', '#ffc72e': 'เหลือง', '#14264a': 'กรมท่า', '#ffffff': 'ขาว', '#1f2430': 'ดำ', '#2f7d3b': 'เขียว', '#3d8fd1': 'ฟ้า', '#e98a2b': 'ส้ม', '#e67fa5': 'ชมพู', '#7a4aa0': 'ม่วง', '#8b5a2b': 'น้ำตาล', '#9aa3b2': 'เทา' };
+  /** The character in a few words, for the AI that writes the story. */
+  function describe(kit) { const k = clean(kit), c = v => COLOUR[v] || ''; return [k.height === 'kid' ? 'เด็ก' : '', k.hat === 'hijab' ? 'ใส่ฮิญาบ' : `ผม${name('hair', k.hair)}`, k.hat !== 'none' && k.hat !== 'hijab' ? name('hat', k.hat) + c(k.hatColor) : '', k.glasses !== 'none' ? 'แว่น' + name('glasses', k.glasses) : '', k.beard !== 'none' ? name('beard', k.beard) : '', name('kind', k.kind) + c(k.top), k.wear !== 'none' ? name('wear', k.wear) + c(k.wearColor) : '', name('legs', k.legs) + c(k.bottom)].filter(Boolean).join(' '); }
+  function random() { const o = {}, any = l => l[Math.random() * l.length | 0]; for (const n in PARTS) { const c = PARTS[n][2]; o[n] = any(Array.isArray(c) ? c : Object.keys(c)); } for (const n of ['hat', 'glasses', 'beard', 'wear', 'neckwear', 'wrist', 'cheek']) if (Math.random() < .6) o[n] = 'none'; if (Math.random() < .8) { o.hairColor = any(HAIR.slice(0, 5)); o.eyeColor = any(EYES.slice(0, 3)); } if (/^(kid)$/.test(o.height)) o.beard = 'none'; if (o.ears === 'pointy') o.ears = 'normal'; if (/^(angry|worry)$/.test(o.brows)) o.brows = 'normal'; if (/^(sad|flat)$/.test(o.mouth)) o.mouth = 'smile'; return clean(o); }
+
+  /* ---------- places ---------- */
+  const rect = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''}/>`;
+  const cloud = (x, y, s) => `<g data-move="float"><g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle cx="-38" cy="6" r="24"/><circle r="34"/><circle cx="38" cy="8" r="22"/><rect x="-56" y="8" width="112" height="22" rx="11"/></g></g>`;
+  const palm = (x, y, s) => `<g data-move="sway" data-pivot="${x} ${y}"><g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0Q-2 -130 16 -240L28 -238Q16 -120 12 0Z" fill="#94683c"/>${[[-108, -262], [-84, -312], [-6, -338], [92, -318], [128, -262], [92, -206], [-66, -204]].map(([a, b]) => `<path d="M22 -240Q${(a + 22) / 2} ${b - 24} ${a} ${b}Q${(a + 22) / 2 + 4} ${b + 34} 22 -240Z" fill="#2f8a4a"/>`).join('')}<circle cx="12" cy="-228" r="12" fill="#6b4527"/><circle cx="32" cy="-224" r="12" fill="#7d5230"/></g></g>`;
+  const awning = (x, y, w, a, b, h = 74) => { const n = Math.round(w / 60), k = w / n; return Array.from({ length: n }, (_, i) => `<path d="M${x + i * k} ${y}H${x + (i + 1) * k}V${y + h}A${k / 2} ${k / 2} 0 0 1 ${x + i * k} ${y + h}Z" fill="${i % 2 ? a : b}"/>`).join(''); };
+  const steam = (x, y) => `<g data-move="steam"><path d="M${x - 16} ${y}Q${x - 30} ${y - 24} ${x - 14} ${y - 46}Q${x} ${y - 66} ${x - 14} ${y - 84}M${x + 16} ${y}Q${x + 2} ${y - 24} ${x + 18} ${y - 46}Q${x + 32} ${y - 66} ${x + 18} ${y - 84}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-opacity=".8"/></g>`;
+  const plate = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-34 -8Q-28 -32 0 -32Q28 -32 34 -8Z" fill="#fff8e6"/><path d="M0 -30Q24 -32 30 -10H4Z" fill="#a8572a"/><circle cx="-13" cy="-17" r="8" fill="#ffb21e"/><path d="M-56 -8H56Q40 0 0 0Q-40 0 -56 -8Z" fill="#fff"/></g>`;
+  const pot = (x, y, w, h, c) => `${rect(x - w / 2, y - h, w, h, c, 10)}<rect x="${x - w / 2 - 14}" y="${y - h + 14}" width="${w + 28}" height="10" rx="5" fill="#59637a"/><ellipse cx="${x}" cy="${y - h}" rx="${w / 2}" ry="9" fill="#3a4256"/>`;
+  const counter = (a, b) => rect(24, 840, 672, 176, a) + rect(10, 828, 700, 26, b, 8) + rect(24, 854, 672, 12, '#0000001f') + [0, 1, 2, 3].map(i => rect(48 + i * 160, 884, 144, 108, '#00000014', 8)).join('');
+  const PLACES = {
+    kitchen: ['ครัวร้านตามสั่ง', () => ({
+      back: rect(0, 0, 720, 1280, '#ffe6ad') + rect(0, 640, 720, 370, '#f3cf86') + Array.from({ length: 9 }, (_, i) => rect(i * 90, 640, 3, 370, '#e2b768')).join('') + [700, 760, 820, 880, 940].map(y => rect(0, y, 720, 3, '#e2b768')).join('') + rect(0, 1000, 720, 280, '#a9764a') + rect(0, 1000, 720, 14, '#8b5a2b')
+        + rect(36, 606, 210, 14, '#8b5a2b', 4) + rect(474, 606, 210, 14, '#8b5a2b', 4) + [['#d8321f', 56], ['#2f7d3b', 100], ['#ffc72e', 144], ['#8b5a2b', 188]].map(([c, x]) => rect(x, 552, 30, 54, c, 7) + rect(x + 8, 536, 14, 20, '#fff', 4)).join('') + [494, 556, 618].map(x => `<path d="M${x} 580H${x + 50}Q${x + 46} 606 ${x + 25} 606Q${x + 4} 606 ${x} 580Z" fill="#fff"/>`).join('') + '<path d="M360 0V420" stroke="#59637a" stroke-width="6"/><g data-move="sway" data-pivot="360 420"><path d="M300 470Q310 420 360 420Q410 420 420 470Z" fill="#d8321f"/><circle cx="360" cy="474" r="17" fill="#fff3b8"/></g>',
+      front: counter('#c4713a', '#8b4a22') + `<g>${pot(128, 828, 120, 82, '#c3cad6')}</g>` + steam(128, 726) + `<g>${rect(450, 806, 210, 22, '#3a4256', 6)}<path d="M476 790H640Q628 812 558 812Q488 812 476 790Z" fill="#1f2430"/><path d="M640 794L704 778" stroke="#6b4527" stroke-width="11" stroke-linecap="round"/><path d="M492 791Q520 770 556 778Q596 766 624 791Z" fill="#e9b14a"/><circle cx="540" cy="782" r="7" fill="#2f7d3b"/><circle cx="580" cy="780" r="7" fill="#d8321f"/></g>` + steam(560, 750) })],
+    shop: ['หน้าร้านอาหาร', () => ({
+      back: rect(0, 0, 720, 1280, '#bfe4f5') + cloud(150, 420, .9) + cloud(600, 360, .7) + rect(40, 540, 640, 470, '#fff3d6') + rect(40, 540, 640, 20, '#e8cf9c') + rect(80, 680, 250, 200, '#7fb7d6', 8) + rect(92, 692, 226, 176, '#cdeaf7', 4) + '<path d="M112 860L190 700H240L162 860Z" fill="#fff" fill-opacity=".5"/>' + rect(430, 670, 190, 340, '#a8572a', 6) + rect(446, 690, 158, 180, '#ffe9b8', 6) + '<circle cx="590" cy="900" r="9" fill="#ffc72e"/>' + awning(20, 560, 680, '#d8321f', '#ffffff') + rect(0, 1000, 720, 280, '#b9bfca') + rect(0, 1000, 720, 16, '#949cab')
+        + '<path d="M36 1006L46 920H104L114 1006Z" fill="#c4713a"/><g data-move="sway" data-pivot="75 920"><path d="M75 924Q20 880 34 820Q70 850 75 924ZM75 924Q130 880 118 814Q80 850 75 924ZM75 924Q62 850 78 796Q96 850 75 924Z" fill="#2f8a4a"/></g>', front: '' })],
+    road: ['ถนนริมทะเล', () => ({
+      back: rect(0, 0, 720, 1280, '#9fd9f2') + '<circle cx="590" cy="470" r="62" fill="#ffd95a"/>' + cloud(180, 440, 1) + cloud(470, 380, .7) + rect(0, 700, 720, 170, '#2f8fc4') + '<path d="M0 736Q60 726 120 736T240 736T360 736T480 736T600 736T720 736M0 786Q60 776 120 786T240 786T360 786T480 786T600 786T720 786" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6"/>' + '<path d="M0 850Q180 826 360 850T720 846V960H0Z" fill="#f2dba4"/>' + palm(86, 956, 1.15) + palm(654, 950, .95) + rect(0, 944, 720, 336, '#5b6478') + rect(0, 944, 720, 16, '#d7dbe3') + [10, 200, 390, 580].map(x => rect(x, 1090, 120, 14, '#fff', 4)).join(''), front: '' })],
+    home: ['ในบ้าน', () => ({
+      back: rect(0, 0, 720, 1280, '#f9dcc0') + rect(0, 1000, 720, 280, '#b98153') + rect(0, 986, 720, 16, '#fff') + rect(60, 520, 220, 230, '#fff', 8) + rect(74, 534, 192, 202, '#a9dcf2', 4) + rect(166, 534, 8, 202, '#fff') + '<path d="M44 506H296V520H44ZM52 520Q90 640 52 760H96Q110 620 96 520ZM288 520Q250 640 288 760H244Q230 620 244 520Z" fill="#d8321f"/>' + rect(470, 540, 170, 130, '#8b5a2b', 6) + rect(482, 552, 146, 106, '#ffe9b8') + '<path d="M482 658L530 592L566 634L590 606L628 658Z" fill="#2f8a4a"/><circle cx="600" cy="578" r="12" fill="#ffc72e"/>' + rect(120, 800, 480, 190, '#3d6fa8', 34) + rect(90, 870, 540, 130, '#34609a', 30) + rect(150, 880, 200, 60, '#4b80bd', 14) + rect(370, 880, 200, 60, '#4b80bd', 14) + '<g data-move="sway" data-pivot="664 930"><path d="M664 930Q612 850 634 790Q668 840 664 930ZM664 930Q716 850 700 780Q656 840 664 930Z" fill="#2f8a4a"/></g><path d="M634 926H694L684 1004H644Z" fill="#fff"/>', front: '' })],
+    market: ['ตลาด', () => ({
+      back: rect(0, 0, 720, 1280, '#26365f') + '<path d="M0 470Q180 540 360 480T720 470" fill="none" stroke="#8d97aa" stroke-width="4"/><g data-move="pulse">' + [[60, 494], [150, 508], [240, 506], [330, 490], [430, 474], [530, 478], [630, 480]].map(([x, y], i) => `<circle cx="${x}" cy="${y + 12}" r="12" fill="${['#ffd95a', '#ff9a5a', '#fff3b8'][i % 3]}"/>`).join('') + '</g>' + [[-20, '#d8321f'], [250, '#ffc72e'], [520, '#2f8a4a']].map(([x, c]) => rect(x + 12, 640, 10, 370, '#6b4527') + rect(x + 208, 640, 10, 370, '#6b4527') + rect(x + 14, 690, 200, 200, '#3b4c7a') + awning(x, 590, 230, c, '#fff6e0', 56)).join('') + rect(0, 1000, 720, 280, '#4a5270'),
+      front: counter('#8b5a2b', '#6b4527') + [['#d8321f', 90], ['#ffb21e', 270], ['#5fae4a', 590]].map(([c, x]) => `<g>${curls([[x - 40, 796, 18], [x, 796, 18], [x + 40, 796, 18], [x - 20, 772, 18], [x + 20, 772, 18]], c)}<path d="M${x - 72} 794H${x + 72}L${x + 60} 828H${x - 60}Z" fill="#c08a4a"/></g>`).join('') + `<g>${plate(440, 828)}</g>` })],
+    plain: ['พื้นสีเพจ', () => ({ back: rect(0, 0, 720, 1280, '#ffc72e') + '<g data-move="pulse"><circle cx="360" cy="760" r="300" fill="#ffdc74"/></g>' + rect(0, 1000, 720, 280, '#14264a'), front: '' })],
+  };
+  const EXTRAS = {
+    none: ['ไม่มี', ''],
+    chat: ['กล่องข้อความ', '<g data-move="pop"><path d="M36 560Q36 536 60 536H190Q214 536 214 560V622Q214 646 190 646H110L80 678L84 646H60Q36 646 36 622Z" fill="#fff"/><circle cx="86" cy="591" r="11" fill="#14264a"/><circle cx="125" cy="591" r="11" fill="#14264a"/><circle cx="164" cy="591" r="11" fill="#14264a"/></g><g data-move="pop"><path d="M506 500Q506 476 530 476H660Q684 476 684 500V562Q684 586 660 586H640L642 618L610 586H530Q506 586 506 562Z" fill="#d8321f"/><path d="M595 562Q556 534 566 512Q582 498 595 518Q608 498 624 512Q634 534 595 562Z" fill="#fff"/></g>'],
+    coins: ['เหรียญ', [[90, 560], [150, 650], [70, 740], [630, 560], [570, 650], [650, 740]].map(([x, y]) => `<g data-move="drop"><circle cx="${x}" cy="${y}" r="34" fill="#c9ced6"/><circle cx="${x}" cy="${y}" r="24" fill="#e9b93a"/><path d="M${x - 10} ${y - 10}Q${x} ${y - 18} ${x + 10} ${y - 10}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`).join('')],
+    heart: ['หัวใจ', [[110, 600, 1], [610, 560, 1.2], [600, 720, .8]].map(([x, y, s]) => `<g data-move="pulse"><path transform="translate(${x} ${y}) scale(${s})" d="M0 38Q-52 0 -38 -28Q-18 -46 0 -18Q18 -46 38 -28Q52 0 0 38Z" fill="#e8455a"/></g>`).join('')],
+    wow: ['ตกใจ', '<g data-move="shake"><path d="M88 520L120 512L116 610H96Z" fill="#d8321f"/><circle cx="106" cy="636" r="13" fill="#d8321f"/></g><g data-move="shake"><path d="M600 512L632 520L624 610H604Z" fill="#d8321f"/><circle cx="614" cy="636" r="13" fill="#d8321f"/></g>'],
+    rain: ['ฝนตก', '<g data-move="rain"><path d="' + Array.from({ length: 64 }, (_, i) => { const x = (i * 137) % 740, y = (i * 211) % 1270; return `M${x} ${y}l-7 34`; }).join('') + '" stroke="#e8f5ff" stroke-width="5" stroke-linecap="round" stroke-opacity=".7"/></g>'],
+  };
+  const guessPlace = t => /ขี่|ขับ|ถนน|ทะเล|หาด|ระหว่างทาง|กลางทาง/.test(t) ? 'road' : /ครัว|เตา|ผัดข้าว|กำลังผัด|ทำอาหาร|ทำกับข้าว|ปรุง|หลังเคาน์เตอร์|กระทะ/.test(t) ? 'kitchen' : /ตลาด|แผง/.test(t) ? 'market' : /บ้าน(?!เรา)|ห้อง|โซฟา|หอพัก|คอนโด/.test(t) ? 'home' : 'shop';
+  const guessExtra = t => /ฝน/.test(t) ? 'rain' : /แชท|แชต|ข้อความ|ทัก/.test(t) ? 'chat' : /เหรียญ|บาท|เงิน|ทิป/.test(t) ? 'coins' : /รัก|ขอบคุณ|น้ำใจ|หัวใจ/.test(t) ? 'heart' : /ตกใจ/.test(t) ? 'wow' : 'none';
+  const guessMood = t => /ตกใจ|ประหลาดใจ/.test(t) ? 'shock' : /เศร้า|เสียใจ|ร้องไห้|ผิดหวัง/.test(t) ? 'sad' : /กังวล|เครียด|เหนื่อย|กลุ้ม/.test(t) ? 'worry' : /โกรธ|โมโห/.test(t) ? 'angry' : /ดีใจ|หัวเราะ|ยิ้มกว้าง|มีความสุข/.test(t) ? 'happy' : '';
+  return { PARTS, PEOPLE, MOODS, PLACES, EXTRAS, clean, head, wear, wrap, describe, random, guessPlace, guessExtra, guessMood };
 })();
 </script>
 <script>
@@ -529,7 +1038,7 @@ const openPic=async b=>b.type==='image/svg+xml'?moving(await b.text()):createIma
 async function getPics(){let n=0;for(const q of[...st.scenes,...st.cast])if(q.pic&&!imgs.has(q.pic))try{const b=await idb('readonly',o=>o.get(q.pic));if(b){imgs.set(q.pic,await openPic(b));n++}}catch{}if(n){scenes();castUI()}}
 async function tidy(){try{const used=new Set([st.scenes,st.cast,...st.plan.map(p=>p.done?.scenes||[])].flat().flatMap(q=>[q.pic,'me:'+q.rec]));for(const k of await idb('readonly',o=>o.getAllKeys()))if(!String(k).startsWith('voice:')&&!used.has(k))await idb('readwrite',o=>o.delete(k));const v=(await idb('readonly',o=>o.getAllKeys())).filter(k=>String(k).startsWith('voice:'));if(v.length>40){const a=[];for(const k of v)a.push([(await idb('readonly',o=>o.get(k))).t,k]);a.sort((x,y)=>x[0]-y[0]);for(const[,k]of a.slice(0,-40))await idb('readwrite',o=>o.delete(k))}}catch{}}
 /* ---------- cartoons: an SVG cut into layers, so that each <g data-move> can move by itself ---------- */
-const MOVE=['drive','walk','float','sway','wave','bounce','spin','pulse','pop','drop','steam','blink','talk','shake'];
+const MOVE=['drive','walk','float','sway','wave','bounce','spin','pulse','pop','drop','steam','blink','talk','shake','stir','rain'];
 function safeSVG(text){text=String(text).replace(/<!--[\s\S]*?-->/g,'');const doc=new DOMParser().parseFromString(text,'image/svg+xml');let v=doc.documentElement;if(v.nodeName!=='svg'||doc.querySelector('parsererror'))v=new DOMParser().parseFromString(text,'text/html').querySelector('svg');if(!v)throw{code:'bad'};
 v.querySelectorAll('script,foreignObject,image,text,style,animate,animateTransform,animateMotion,set').forEach(x=>x.remove());for(const x of[v,...v.querySelectorAll('*')])for(const a of[...x.attributes])if(/^on/i.test(a.name)||/href$/i.test(a.name)&&!a.value.startsWith('#'))x.removeAttributeNode(a);
 v.setAttribute('width',W);v.setAttribute('height',H);if(!v.getAttribute('viewBox'))v.setAttribute('viewBox',`0 0 ${W} ${H}`);return v}
@@ -539,7 +1048,7 @@ if(x1<0)return null;const x=Math.max(0,(x0-1)*k),y=Math.max(0,(y0-1)*k),w=Math.m
 async function moving(text){const v=safeSVG(text),flat=await raster(v);if(!crop(flat))throw{code:'bad'};const DEF=/^(defs|linearGradient|radialGradient|clipPath|mask|filter|pattern|symbol|title|desc|metadata)$/i;
 const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');v.querySelectorAll('defs>*').forEach(x=>defs.append(x.cloneNode(true)));v.querySelectorAll('linearGradient,radialGradient,clipPath,mask,filter,pattern,symbol').forEach(x=>{if(!x.closest('defs'))defs.append(x.cloneNode(true))});
 const uses=new Set([...v.querySelectorAll('use')].map(x=>(x.getAttribute('href')||x.getAttribute('xlink:href')||'').slice(1)));for(const x of v.querySelectorAll('[id]'))if(uses.has(x.id)&&!x.closest('defs,symbol'))defs.append(x.cloneNode(true));
-let room=24,order=0;const has=x=>x.matches?.('[data-move]')||x.querySelector?.('[data-move]');
+let room=44,order=0;const has=x=>x.matches?.('[data-move]')||x.querySelector?.('[data-move]');
 async function shot(els,up){room--;const r=v.cloneNode(false);r.append(defs.cloneNode(true));let at=r;for(const x of up){const c=x.cloneNode(false);at.append(c);at=c}els.forEach(x=>at.append(x.cloneNode(true)));return crop(await raster(r))}
 async function build(el,up,deep){const items=[];let still=[];const flush=async()=>{if(still.length){const s=await shot(still,up);if(s)items.push(s);still=[]}};
 for(const x of el.children){if(DEF.test(x.localName))continue;if(x.localName==='g'&&deep<7&&room>2&&has(x)){await flush();const kids=await build(x,[...up,x],deep+1);if(!kids.length)continue;const n=x.dataset?.move??x.getAttribute('data-move'),x0=Math.min(...kids.map(k=>k.x)),y0=Math.min(...kids.map(k=>k.y)),pv=(x.getAttribute('data-pivot')||'').split(/[\s,]+/).map(Number),b={x:x0,y:y0,w:Math.max(...kids.map(k=>k.x+k.w))-x0,h:Math.max(...kids.map(k=>k.y+k.h))-y0};
@@ -562,6 +1071,8 @@ case'drop':c.translate(0,-(low+20)*(1-drop1((t-.15-(o.n%6)*.16)/.9)));break;
 case'steam':{const q=(t*.45+k*.37)%1;c.translate(Math.sin(t*2+k)*6,24-50*q);c.globalAlpha*=Math.sin(Math.PI*q);break}
 case'blink':if((t+k)%2.9<.13)grow(1,.12,mx,my);break;
 case'talk':grow(1,mouth?.2+.9*mouth.now:.45+.55*Math.abs(Math.sin(t*9)),mx,my);break;
+case'rain':c.translate(0,(t*900)%H);for(const x of o.items)layer(c,x,t);c.translate(0,-H);break;
+case'stir':turn(Math.sin(t*5+k)*.045,pv[0],pv[1]);break;
 case'shake':if(t%1.6<.7)turn(Math.sin(t*42)*.05,mx,my)}
 for(const x of o.items)layer(c,x,t);c.restore()}
 /** Any picture, moving a little: cartoons layer by layer, photos by a slow camera. */
@@ -608,21 +1119,38 @@ async function stamp(text){const v=safeSVG(text),[vx,vy,vw,vh]=v.getAttribute('v
 const b=crop(await raster(v));if(!b||!(vw>0&&vh>0))throw{code:'bad'};const k=Math.min(W/vw,H/vh),x=(b.x-(W-vw*k)/2)/k+vx,y=(b.y-(H-vh*k)/2)/k+vy,w=b.w/k,h=b.h/k,z=200/Math.max(w,h),id='r'+Math.random().toString(36).slice(2,7);
 const own=new Set([...v.querySelectorAll('[id]')].map(e=>e.id));for(const e of v.querySelectorAll('*'))for(const a of[...e.attributes]){if(a.name==='id')e.setAttribute('id',id+a.value);else if(/href$/i.test(a.name)&&own.has(a.value.slice(1)))a.value='#'+id+a.value.slice(1);else if(a.value.includes('url('))a.value=a.value.replace(/url\(\s*["']?#([^"')]+)["']?\s*\)/g,(m,n)=>`url(#${id}${n})`)}
 const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${(100-(x+w/2)*z).toFixed(1)} ${(200-(y+h)*z).toFixed(1)}) scale(${z.toFixed(4)})`);g.append(...v.childNodes);v.append(g);v.setAttribute('viewBox','0 0 200 200');return new XMLSerializer().serializeToString(v)}
-/** Puts the designs where a drawing left room for them, and says which ones it had. */
-function place(text){const v=safeSVG(text),hit=new Set();for(let g of v.querySelectorAll('[data-ref]')){const n=+g.getAttribute('data-ref'),r=st.cast[n-1];g.removeAttribute('data-ref');if(!r?.svg)continue;if(g.localName!=='g'){const x=document.createElementNS('http://www.w3.org/2000/svg','g');for(const a of['transform','data-move'])if(g.hasAttribute(a))x.setAttribute(a,g.getAttribute(a));g.replaceWith(x);g=x}
+/** Puts the designs where a drawing left room for them, builds the people around their heads (body.js), and says which designs it had. */
+function place(text,want){const v=safeSVG(text),hit=new Set();for(let g of v.querySelectorAll('[data-ref]:not([data-person])')){const n=+g.getAttribute('data-ref'),r=st.cast[n-1];g.removeAttribute('data-ref');if(!r?.svg)continue;if(g.localName!=='g'){const x=document.createElementNS('http://www.w3.org/2000/svg','g');for(const a of['transform','data-move'])if(g.hasAttribute(a))x.setAttribute(a,g.getAttribute(a));g.replaceWith(x);g=x}
 g.textContent='';if(!g.hasAttribute('transform')&&!g.parentNode.closest('[transform]'))g.setAttribute('transform','translate(260 540)');g.append(...[...new DOMParser().parseFromString(r.svg,'image/svg+xml').documentElement.children].map(x=>document.importNode(x,true)));hit.add(n)}
-return{text:new XMLSerializer().serializeToString(v),hit}}
+const b=Body.make(v,{want,mend:!/แมว|หมา(?!ย)|สุนัข|กระต่าย/.test(want),look});b.hit.forEach(n=>hit.add(n));return{text:new XMLSerializer().serializeToString(v),hit,n:b.n}}
 const faces=new Map();
 async function portrait(r,c){const k=c.getContext('2d');k.clearRect(0,0,c.width,c.height);if(r.svg){if(!faces.has(r.svg))faces.set(r.svg,await raster(safeSVG(r.svg)));k.drawImage(faces.get(r.svg),0,280,720,720,8,8,176,176)}else if(imgs.has(r.pic)){const m=imgs.get(r.pic),z=Math.max(192/m.width,192/m.height);k.drawImage(m,(192-m.width*z)/2,(192-m.height*z)/2,m.width*z,m.height*z)}else{k.fillStyle='#14264a55';k.font='700 80px Kanit, sans-serif';k.textAlign='center';k.fillText('?',96,124)}}
 let sees=!!window.Outside;
-function castUI(){const b=$('cast');b.textContent='';st.cast.forEach((r,i)=>{const e=document.createElement('div'),o=inBox(r);e.className='who';e.innerHTML=`<div><canvas width="192" height="192" aria-label="${o?'สิ่งของ':'ตัวละคร'} ${i+1}"></canvas></div><div><label>${o?'ชื่อสิ่งของ':'ชื่อตัวละคร'}<input id="wn-${i}" data-w="name" maxlength="40" placeholder="${o?'เช่น รถส่งของ':'เช่น ป้าแดง'}"></label><label>ลักษณะ (เว้นว่างได้ถ้าใส่รูป)<textarea id="wl-${i}" rows="2" data-w="look" maxlength="400" placeholder="${o?'เช่น มอเตอร์ไซค์สีเหลือง กล่องแดงท้ายรถ':'เช่น ป้าวัย 50 ผมมวย ยิ้มใจดี ผ้ากันเปื้อนแดง'}"></textarea></label><input type="file" id="wf-${i}" accept="image/*" aria-label="รูปอ้างอิง ${i+1}" hidden><div class="row">${sees?`<button class="s" data-c="pick">${r.pic?'เปลี่ยนรูป':'ใส่รูปอ้างอิง'}</button>`:''}<button class="s hot" data-c="ai">${r.svg?'ออกแบบใหม่':'ให้ AI ออกแบบ'}</button><button class="s" data-c="del">ลบ</button></div><label class="chk"><input type="checkbox" id="wa-${i}" ${r.all?'checked':''}>ให้อยู่ทุกฉาก</label></div>`;
+/* The character maker (kit.js) gives a member of the cast a head and clothes of their own, so they can stand in any scene without the AI. */
+const crew=()=>st.cast.filter(r=>{if(!inBox(r))r.id??=newKey();return!inBox(r)&&(r.kit||r.svg)});
+/** A member of the cast, by number or by id, the way body.js asks for one. */
+function look(who,mood){const r=typeof who==='number'?st.cast[who-1]:st.cast.find(r=>r.id===who);if(!r||inBox(r))return null;r.id??=newKey();return r.kit?{id:r.id,head:Kit.head(r.kit,mood),wear:Kit.wear(r.kit)}:r.svg?{id:r.id,svg:r.svg}:null}
+function setKit(r,kit){r.kit=Kit.clean(kit);r.svg=Kit.wrap(r.kit);if(!r.look?.trim()||r.auto){r.look=Kit.describe(r.kit);r.auto=true}}
+function hire(key,all){const r={id:newKey(),kind:'who',name:Kit.PEOPLE[key][0],look:'',auto:true,all,role:key};setKit(r,Kit.PEOPLE[key][1]);st.cast.push(r);return r}
+let open=null,group='หน้า';
+const mini=(i,box)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" aria-hidden="true">${i}</svg>`,whole=k=>mini(Body.figure(Kit.wear(k),Kit.head(k)),'-100 -150 200 380');
+const HEADS=/^(face|cheek|ears|hair|beard|eyes|brows|glasses|nose|mouth|hat)$/,part=(k,n,v)=>{const x={...k,[n]:v};if(HEADS.test(n)){if(n==='hair'&&k.hat!=='bow'&&k.hat!=='flower')x.hat='none';const h=Kit.head(x);return mini(h.back+h.front,'-90 -152 180 208')}return mini(Body.figure(Kit.wear(x),Kit.head(x)),/^(legs|shoes|build|height|wrist)$/.test(n)?'-80 20 160 205':'-80 -20 160 185')};
+function maker(r,box,face){const k=r.kit,b=document.createElement('div');b.className='maker';const groups=[...new Set(Object.values(Kit.PARTS).map(p=>p[1]))];
+b.innerHTML=`${whole(k)}<div class="row"><button class="s" data-k="luck">สุ่มตัวละคร</button><button class="s go" data-k="done">เสร็จแล้ว ใช้กับทุกฉาก</button></div><details ${r.fresh?'open':''}><summary>เริ่มจากตัวละครสำเร็จรูป</summary><div class="tiles">${Object.entries(Kit.PEOPLE).map(([n,[t,p]])=>`<button data-who="${n}">${whole(p)}${t}</button>`).join('')}</div></details><div class="kinds">${groups.map(g=>`<button class="s" data-g="${g}" aria-pressed="${g===group}">${g}</button>`).join('')}</div>${Object.entries(Kit.PARTS).filter(([,p])=>p[1]===group).map(([n,[t,,c]])=>`<b>${t}</b>${Array.isArray(c)?`<div class="dots">${c.map((v,i)=>`<button data-n="${n}" data-v="${v}" aria-label="${t} แบบที่ ${i+1}" aria-pressed="${k[n]===v}" style="background:${v}"></button>`).join('')}<input type="color" data-n="${n}" value="${k[n]}" aria-label="${t} เลือกสีเอง"></div>`:`<div class="tiles">${Object.entries(c).map(([v,l])=>`<button data-n="${n}" data-v="${v}" aria-pressed="${k[n]===v}">${part(k,n,v)}${l}</button>`).join('')}</div>`}`).join('')}`;
+const redo=()=>{keep();box.querySelector('[data-w=look]').value=r.look;const y=scrollY,n=maker(r,box,face);b.replaceWith(n);scrollTo(0,y);portrait(r,face).catch(()=>{})};
+b.querySelectorAll('button[data-n]').forEach(x=>x.onclick=()=>{setKit(r,{...r.kit,[x.dataset.n]:x.dataset.v});redo();document.querySelector(`.maker [data-n="${x.dataset.n}"][data-v="${x.dataset.v}"]`)?.focus({preventScroll:true})});b.querySelectorAll('input[type=color]').forEach(x=>x.onchange=()=>{setKit(r,{...r.kit,[x.dataset.n]:x.value});redo()});
+b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{group=x.dataset.g;r.fresh=undefined;redo()});b.querySelectorAll('[data-who]').forEach(x=>x.onclick=()=>{const p=Kit.PEOPLE[x.dataset.who];if(!r.name||Object.values(Kit.PEOPLE).some(q=>q[0]===r.name)){r.name=p[0];box.querySelector('[data-w=name]').value=r.name}r.fresh=undefined;setKit(r,p[1]);redo()});
+b.querySelector('[data-k=luck]').onclick=()=>{r.fresh=undefined;setKit(r,Kit.random());redo()};b.querySelector('[data-k=done]').onclick=()=>dress(r);return b}
+/** Draws a member of the cast again in every scene that has them. */
+async function dress(r){if(busy||drawing)return;open=null;r.fresh=undefined;const l=st.scenes.filter(q=>Body.list(textOf(q)).some(w=>w.cast===r.id));lock(true);const n0=past.length;let n=0;for(const q of l)try{if(await rebuild(q,{fresh:true}))n++}catch{}if(past.length>n0+1)past.splice(n0+1);lock(false);castUI();keep();say('castmsg',n?`เก็บตัวละครแล้ว และเปลี่ยนให้ใน ${n} ฉาก`:'เก็บตัวละครแล้ว ใส่ลงฉากได้ที่ “จัดตัวละครและฉาก” ในแต่ละฉาก หรือกดทำฉากด้วยชุดตัวละคร')}
+function castUI(){const b=$('cast');b.textContent='';st.cast.forEach((r,i)=>{const e=document.createElement('div'),o=inBox(r);e.className='who';e.innerHTML=`<div><canvas width="192" height="192" aria-label="${o?'สิ่งของ':'ตัวละคร'} ${i+1}"></canvas></div><div><label>${o?'ชื่อสิ่งของ':'ชื่อตัวละคร'}<input id="wn-${i}" data-w="name" maxlength="40" placeholder="${o?'เช่น รถส่งของ':'เช่น ป้าแดง'}"></label><label>ลักษณะ (เว้นว่างได้ถ้าใส่รูป)<textarea id="wl-${i}" rows="2" data-w="look" maxlength="400" placeholder="${o?'เช่น มอเตอร์ไซค์สีเหลือง กล่องแดงท้ายรถ':'เช่น ป้าวัย 50 ผมมวย ยิ้มใจดี ผ้ากันเปื้อนแดง'}"></textarea></label><input type="file" id="wf-${i}" accept="image/*" aria-label="รูปอ้างอิง ${i+1}" hidden><div class="row">${sees?`<button class="s" data-c="pick">${r.pic?'เปลี่ยนรูป':'ใส่รูปอ้างอิง'}</button>`:''}<button class="s hot" data-c="ai">${r.svg?'ออกแบบใหม่':'ให้ AI ออกแบบ'}</button>${o?'':`<button class="s" data-c="kit">${r.kit?'แต่งตัวละคร':'ใช้ชุดตัวละครแทน'}</button>`}<button class="s" data-c="del">ลบ</button></div><label class="chk"><input type="checkbox" id="wa-${i}" ${r.all?'checked':''}>ให้อยู่ทุกฉาก</label></div>`;
 e.querySelectorAll('[data-w]').forEach(x=>{x.value=r[x.dataset.w]||'';x.oninput=()=>{r[x.dataset.w]=x.value;if(x.dataset.w==='look')r.auto=false;keep()}});
 e.querySelector('[type=checkbox]').onchange=x=>{r.all=x.target.checked;keep()};e.querySelector('[type=file]').onchange=x=>x.target.files[0]&&castPic(r,x.target.files[0]);
-e.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{const a=x.dataset.c;if(a==='pick')$('wf-'+i).click();else if(a==='del'){st.cast.splice(i,1);castUI();keep()}else designOne(r)});b.append(e);portrait(r,e.querySelector('canvas')).catch(()=>{})});
-$('addwho').hidden=$('addwhat').hidden=st.cast.length>=3;b.querySelectorAll('[data-c]').forEach(x=>x.disabled=drawing||x.dataset.c==='ai'&&!sample)}
+e.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{const a=x.dataset.c;if(a==='pick')$('wf-'+i).click();else if(a==='kit'){if(busy||drawing)return;if(open===r){dress(r);return}open=r;if(!r.kit)setKit(r,Kit.PEOPLE.owner[1]);castUI();keep()}else if(a==='del'){st.cast.splice(i,1);castUI();keep()}else designOne(r)});b.append(e);const c=e.querySelector('canvas');portrait(r,c).catch(()=>{});if(open===r&&r.kit)e.append(maker(r,e,c))});
+$('addwho').hidden=$('addwhat').hidden=$('addkit').hidden=st.cast.length>=6;b.querySelectorAll('[data-c]').forEach(x=>x.disabled=drawing||x.dataset.c==='ai'&&!sample)}
 const addCast=kind=>{st.cast.push({kind,name:'',look:'',all:true});castUI();keep();say('castmsg',!sees?'':out?'รูปจะส่งให้ Google ตอนให้ AI ออกแบบเท่านั้น คีย์ฟรี Google อาจนำรูปไปใช้พัฒนาบริการ ใช้รูปที่เจ้าของอนุญาต และอย่าใช้รูปเด็ก':'รูปจะส่งให้ Claude ตอนให้ AI ออกแบบเท่านั้น ใช้รูปที่เจ้าของอนุญาต และอย่าใช้รูปเด็ก')};
 async function castPic(r,f){let im;try{im=await createImageBitmap(f)}catch{say('castmsg','เปิดรูปนี้ไม่ได้ ลองไฟล์ JPG หรือ PNG');return}const k=Math.min(1,768/im.width,768/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
-r.pic=Date.now().toString(36)+Math.random().toString(36).slice(2,8);r.svg=undefined;if(r.auto)r.look='';imgs.set(r.pic,c);castUI();keep();say('castmsg','ใส่รูปแล้ว กด “ให้ AI ออกแบบ” เพื่อดูหน้าการ์ตูนก่อน หรือกดทำคลิปได้เลย');const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));await idb('readwrite',o=>o.put(b,r.pic)).catch(()=>{})}
+r.pic=Date.now().toString(36)+Math.random().toString(36).slice(2,8);r.svg=r.kit=undefined;if(r.auto)r.look='';imgs.set(r.pic,c);castUI();keep();say('castmsg','ใส่รูปแล้ว กด “ให้ AI ออกแบบ” เพื่อดูหน้าการ์ตูนก่อน หรือกดทำคลิปได้เลย');const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));await idb('readwrite',o=>o.put(b,r.pic)).catch(()=>{})}
 const designPrompt=(r,pic)=>{const o=inBox(r);return`ออกแบบ${o?'สิ่งของ':'หัวและใบหน้าตัวละคร'}แบบการ์ตูน 1 ชิ้น สำหรับใช้ซ้ำทุกฉากในคลิปแอนิเมชัน${r.name?` ชื่อ "${r.name}"`:''}
 ${pic?`ใช้รูปที่แนบเป็นต้นแบบ วาดเป็นการ์ตูนที่คนดูแล้วรู้ว่าเป็น${o?'ชิ้นเดียวกัน เก็บรูปทรง สี และรายละเอียดเด่น':'คนหรือตัวเดียวกัน เก็บรูปหน้า ทรงผม สีผม สีผิว คิ้ว ตา จมูก ปาก แว่น หนวด หมวก และเครื่องประดับที่เห็น'} ไม่ต้องบอกว่าเป็นใคร ห้ามใส่โลโก้หรือตัวหนังสือ`:''}
 ${r.look?`ลักษณะที่ต้องการ: ${r.look}`:''}
@@ -631,25 +1159,25 @@ ${r.look?`ลักษณะที่ต้องการ: ${r.look}`:''}
 ส่วนที่สอง โค้ด <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"> หนึ่งชุด พื้นหลังโปร่งใส ${o?'วาดทั้งชิ้นเต็มกรอบ ฐานอยู่ขอบล่าง หันไปทางขวา ส่วนที่หมุนได้ เช่น ล้อ ให้ครอบด้วย <g data-move="spin"> แยกล้อละกลุ่ม':'วาดเฉพาะหัว หน้า ผม หู และหมวกถ้ามี หันหน้าตรง คางอยู่ขอบล่าง ไม่มีคอ ไม่มีลำตัว ตาทั้งสองข้างครอบด้วย <g data-move="blink"> ปากครอบด้วย <g data-move="talk">'}
 วาดสวยเหมือนนักวาดการ์ตูนมืออาชีพ แบบแบน เส้นโค้งเนียน มีแสงเงา ใช้ attribute แทน class และ style ไม่เกิน 45 ชิ้น`};
 async function design(r){const b=r.pic&&sees?await idb('readonly',o=>o.get(r.pic)).catch(()=>null)||(imgs.has(r.pic)?await new Promise(ok=>{const m=imgs.get(r.pic),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);c.toBlob(ok,'image/jpeg',.88)}):null):null;
-const a=(await(out?out.sketch:sample)(designPrompt(r,!!b),{cache:false,modelTier:'complex',...(b?{images:[b]}:{}),...(abort&&!abort.signal.aborted?{signal:abort.signal}:{})})).text||'',x=/<svg[\s\S]*?<\/svg>/.exec(a.replace(/<!--[\s\S]*?-->/g,''))?.[0];if(!x)throw{code:'bad'};
-const svg=await stamp(x),look=/LOOK:\s*([^\n<]+)/.exec(a)?.[1].replace(/\*/g,'').trim().slice(0,400);r.svg=svg;if(look&&(!r.look.trim()||r.auto)){r.look=look;r.auto=true}castUI();keep()}
+const a=(await(out?out.sketch:sample)(designPrompt(r,!!b),{cache:false,modelTier:st.fine?'complex':'default',...(b?{images:[b]}:{}),...(abort&&!abort.signal.aborted?{signal:abort.signal}:{})})).text||'',x=/<svg[\s\S]*?<\/svg>/.exec(a.replace(/<!--[\s\S]*?-->/g,''))?.[0];if(!x)throw{code:'bad'};
+const svg=await stamp(x),words=/LOOK:\s*([^\n<]+)/.exec(a)?.[1].replace(/\*/g,'').trim().slice(0,400);r.svg=svg;r.kit=undefined;if(words&&(!r.look.trim()||r.auto)){r.look=words;r.auto=true}castUI();keep()}
 const told=r=>!!(r.pic&&sees||r.look?.trim()||r.name?.trim());
 async function readyCast(tell){for(const r of st.cast)if(!r.svg&&told(r)){tell(`${AI} กำลังออกแบบ${inBox(r)?'สิ่งของ':'ตัวละคร'}${r.name?` “${r.name}”`:''}`);await design(r)}}
 async function designOne(r){if(!sample){say('castmsg',none);return}if(!told(r)){say('castmsg','ใส่รูปหรือพิมพ์ลักษณะก่อน');return}if(busy||drawing)return;abort=new AbortController();lock(true);say('castmsg',`${AI} กำลังออกแบบ ใช้เวลาราว 1 นาที`);let m;try{await design(r);m='ได้แล้ว ถ้ายังไม่เหมือน แก้ช่องลักษณะแล้วกดออกแบบใหม่ พอใจแล้วค่อยวาดฉาก'}catch(e){m=err(e)}lock(false);say('castmsg',m)}
 const castNote=()=>{const l=st.cast.map((r,i)=>[r,i+1]).filter(([r])=>r.svg);if(!l.length)return'';return`
 ตัวละครและของประจำเรื่อง แอปมีรูปเก็บไว้แล้ว ให้วางตัวแทนไว้ในภาพ ห้ามวาดเอง ถ้าคำบรรยายภาพขัดกับลักษณะนี้ให้ยึดลักษณะนี้
-${l.map(([r,n])=>`หมายเลข ${n} ${inBox(r)?'สิ่งของ':'ตัวละคร'}${r.name?` "${r.name}"`:''}: ${r.look||'-'} ${r.all?'ต้องมีครบทุกภาพ':'ใส่เฉพาะภาพที่พูดถึง'} ${inBox(r)?`วางทั้งชิ้นในชั้นที่ถูกต้อง ถ้าคนกำลังใช้อยู่ให้อยู่ชั้น front ด้วย <g data-ref="${n}" transform="translate(x y) scale(s)"></g>`:`วาดเฉพาะคอ ลำตัว แขน ขา และเสื้อผ้า ให้เหมือนเดิมทุกภาพ แล้ววางหัวด้วย <g data-ref="${n}" transform="translate(x y) scale(s)"></g> ต่อท้ายลำตัว ในชั้น people กลุ่มเดียวกับลำตัว`}`).join('\n')}
-ตัวแทนแต่ละอันเป็นกรอบ 200x200 จุด (100,200) คือ${l.every(([r])=>inBox(r))?'ฐาน':'คางของหัว หรือฐานของสิ่งของ'} ซึ่งต้องต่อกับคอหรือวางบนพื้นพอดี ใช้ scale 0.7 ถึง 1.6 ให้สมส่วน และให้เห็นเต็มในช่วง y 470 ถึง 1000 ตัวละครอื่นที่ไม่มีหมายเลขให้หน้าตาต่างออกไป
+${l.map(([r,n])=>`หมายเลข ${n} ${inBox(r)?'สิ่งของ':'ตัวละคร'}${r.name?` "${r.name}"`:''}: ${r.look||'-'} ${r.all?'ต้องมีครบทุกภาพ':'ใส่เฉพาะภาพที่พูดถึง'} ${inBox(r)?`วางทั้งชิ้นในชั้นที่ถูกต้อง ถ้าคนกำลังใช้อยู่ให้อยู่ชั้น front ด้วย <g data-ref="${n}" transform="translate(x y) scale(s)"></g>`:`ใส่ในชั้น people ด้วย <g data-person data-ref="${n}" data-x="360" data-pose="stand" data-hold="none" data-top="สีเสื้อ" data-bottom="สีกางเกง"></g> เว้นข้างในว่าง ไม่ต้องวาดหัว เลือกท่าตามภาพ ใช้สีเสื้อผ้าเดิมทุกภาพ`}`).join('\n')}
+${l.some(([r])=>inBox(r))?'สิ่งของแต่ละอันเป็นกรอบ 200x200 จุด (100,200) คือฐาน ซึ่งต้องวางบนพื้นหรือเคาน์เตอร์พอดี ใช้ scale 0.7 ถึง 1.6 ให้สมส่วน และให้เห็นเต็มในช่วง y 470 ถึง 1000 ':''}ตัวละครอื่นที่ไม่มีหมายเลขให้หน้าตาต่างออกไป
 `};
-$('addwho').onclick=()=>addCast('who');$('addwhat').onclick=()=>addCast('thing');
-$('recast').onclick=()=>{if(busy||drawing)return;const l=st.scenes.filter(q=>!q.pic||q.ai);abort=new AbortController();halt=false;aiPics(l,false,'brushmsg')};
+$('addkit').onclick=()=>{if(busy||drawing)return;const used=st.cast.map(r=>r.role),r=hire(Object.keys(Kit.PEOPLE).find(k=>!used.includes(k)),!st.cast.some(r=>r.all));r.fresh=true;open=r;castUI();keep();say('castmsg','เลือกตัวสำเร็จรูปหรือแต่งเองทีละส่วน เสร็จแล้วกด “เสร็จแล้ว ใช้กับทุกฉาก”')};$('addwho').onclick=()=>addCast('who');$('addwhat').onclick=()=>addCast('thing');
+$('recast').onclick=()=>{if(busy||drawing)return;const l=st.scenes.filter(q=>!q.pic||q.ai||kitMade(q));abort=new AbortController();halt=false;aiPics(l,false,'brushmsg')};
 function draw(c,i,p,small){const q=st.scenes[i];c.clearRect(0,0,W,H);if(!q){c.fillStyle='#ffc72e';c.fillRect(0,0,W,H);return}
 const im=imgs.get(q.pic),t=p*q.sec;let[bg,ink]=cols[i===st.scenes.length-1?0:[0,1,0,1][i%4]];
 const toon=!!im?.text;if(toon){scenery(c,im,i,p,t);ink='#fff'}
 else if(im){scenery(c,im,i,p,t);const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#000b');g.addColorStop(.45,'#0003');g.addColorStop(.62,'#0002');g.addColorStop(1,'#000c');c.fillStyle=g;c.fillRect(0,0,W,H);ink='#fff'}
 else{c.fillStyle=bg;c.fillRect(0,0,W,H);art(c,q.art,p,ink)}
 c.textAlign='left';box(c,60,118,96,58,14,'#d8321f');c.fillStyle='#fff';c.font='700 38px Kanit, sans-serif';c.fillText('0%',76,161);c.fillStyle=ink;c.font='500 27px Kanit, sans-serif';const ring=(t,x,y,w)=>{if(!toon)return;c.strokeStyle='#14264a';c.lineJoin='round';c.lineWidth=w;c.strokeText(t,x,y)};ring('ร้านค้าได้เต็ม คนส่งได้ชัวร์',172,157,8);c.fillText('ร้านค้าได้เต็ม คนส่งได้ชัวร์',172,157);
-const f=fit(c,q.screen,600,3,88,700),e=small?1:Math.min(1,p*q.sec/.35),lh=f.size*1.32;c.globalAlpha=e;c.fillStyle=ink;f.ls.forEach((l,n)=>ring(l,60,270+f.size*.35+n*lh+(1-e)*30,f.size*.24));f.ls.forEach((l,n)=>c.fillText(l,60,270+f.size*.35+n*lh+(1-e)*30));c.globalAlpha=1;
+let f=fit(c,q.screen,600,3,88,700);if(toon&&f.ls.length>2)f=fit(c,q.screen,620,3,68,700);const e=small?1:Math.min(1,p*q.sec/.35),lh=f.size*1.32;c.globalAlpha=e;c.fillStyle=ink;f.ls.forEach((l,n)=>ring(l,60,270+f.size*.35+n*lh+(1-e)*30,f.size*.24));f.ls.forEach((l,n)=>c.fillText(l,60,270+f.size*.35+n*lh+(1-e)*30));c.globalAlpha=1;
 if(st.subs&&q.say){const g=fit(c,q.rec?q.say:spoken(q.say),560,3,36,500),hh=g.ls.length*50+26;box(c,60,1140-hh,600,hh,16,'#0b1428e6');c.fillStyle='#fff';c.textAlign='center';g.ls.forEach((l,n)=>c.fillText(l,360,1140-hh+48+n*50))}}
 const total=()=>st.scenes.reduce((a,b)=>a+(+b.sec||0),0);
 /** How loud the voice is through the clip, 50 times a second: cartoon mouths follow it. */
@@ -698,7 +1226,9 @@ function dropMine(q){hush();push();$('undo').disabled=false;q.rec=q.recFor=undef
 const hush=()=>{try{ear?.stop()}catch{}ear=null};
 async function hearMine(q){if(busy)return;if(ear){hush();return}if(playing){playing=0;quiet();names(0);still()}actx??=new AudioContext();actx.resume();const a=await myVoice(q);if(!a?.length){tellMe(q,'ไม่พบเสียงพูดในไฟล์นี้ ลองอัดใหม่');return}hush();const b=actx.createBuffer(1,a.length,RATE24),s=actx.createBufferSource();b.copyToChannel(a,0);s.buffer=b;s.connect(actx.destination);s.onended=()=>{if(ear===s)ear=null};ear=s;s.start()}
 /* The tone is changed on the device after the voice is made, so trying another one costs nothing. */
-const toned=a=>Mine.tone(a,+st.tone||0,+st.air||0),wholeKey=l=>['all',st.voice,st.rate,st.fixes,...l,...(st.mood?['mood:'+st.mood]:[])].join('|'),lineKey=q=>[st.voice,st.rate,st.fixes,q.say].join('|');
+/* The built-in voices take no directions, so their mood is made here: pitch, softness and how far the melody swings. */
+const MOOD={sweet:['นุ่มนวล อ่อนหวาน',0,-.7,1.12],bright:['สดใส ร่าเริง',.8,.4,1.4],thrill:['ตื่นเต้น ลุ้น',.5,.3,1.6],tale:['เล่านิทาน',0,-.2,1.5],calm:['สุขุม น่าเชื่อถือ',-1,-.4,.95]};
+const toned=a=>{const m=!cloud()&&MOOD[st.mood]||['',0,0,1];return Mine.tone(a,(+st.tone||0)+m[1],(+st.air||0)+m[2],m[3])},wholeKey=l=>['all',st.voice,st.rate,st.fixes,...l,...(st.mood?['mood:'+st.mood]:[])].join('|'),lineKey=q=>[st.voice,st.rate,st.fixes,q.say].join('|');
 const toneSay=()=>{const t=+st.tone||0,a=+st.air||0;$('tone').value=t;$('air').value=a;$('mood').value=st.mood||'';say('tonesay',t?t>0?'สูงขึ้น '+t:'ทุ้มลง '+-t:'ปกติ');say('airsay',['นุ่มมาก','นุ่มขึ้น','ปกติ','ใสขึ้น','ใสมาก'][a+2])};
 async function tryTone(){if(busy||drawing||mic.q||st.voice==='none')return;if(playing){playing=0;quiet();names(0);still()}const i=st.scenes.findIndex(q=>!q.rec&&q.say.trim());if(i<0)return;let a=null;
 if(cloud()){const k=wholeKey(st.scenes.map(q=>q.rec?'':spoken(q.say)));a=(said.get(k)||await recall(k))?.[i]}else a=said.get(lineKey(st.scenes[i]))?.audio;
@@ -721,20 +1251,21 @@ if(track){const v=actx.createBufferSource();v.buffer=track;v.connect(out);v.star
 function quiet(){for(const a of asrc)try{a.stop()}catch{}asrc=[]}
 /* ---------- render UI ---------- */
 const say=(id,t)=>{$(id).textContent=t};
-function fill(){$('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button id="k-${k}" data-k="${k}" aria-pressed="${k===st.kind}">${v}</button>`).join('');FIELDS.forEach(f=>$(f).value=st.d[f]||'');$('joined').checked=!!st.d.joined;$('subs').checked=st.subs;$('voice').value=st.voice;$('rate').value=st.rate;$('fixes').value=st.fixes;toneSay();castUI();$('brush').value=brush();$('unbrush').hidden=!st.brush?.trim();$('shopbox').hidden=st.kind!=='review';$('caption').value=st.caption;$('undo').disabled=!past.length;scenes();days();check();getPics()}
+function fill(){$('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button id="k-${k}" data-k="${k}" aria-pressed="${k===st.kind}">${v}</button>`).join('');FIELDS.forEach(f=>$(f).value=st.d[f]||'');$('joined').checked=!!st.d.joined;$('subs').checked=st.subs;$('voice').value=st.voice;$('rate').value=st.rate;$('fixes').value=st.fixes;toneSay();castUI();handUI();jobUI();$('fine').value=st.fine?'1':'0';$('brush').value=brush();$('unbrush').hidden=!st.brush?.trim();$('shopbox').hidden=st.kind!=='review';$('caption').value=st.caption;$('undo').disabled=!past.length;scenes();days();check();getPics()}
 /* A page opened from a file on an Android phone never gets the microphone, whatever Chrome's settings say, so there the phone's own recorder does the job. */
 const PHONE=/Android/i.test(navigator.userAgent),byApp=()=>mic.no||PHONE&&(!window.isSecureContext||/^(content|file):$/.test(location.protocol));
 const fxList=on=>[['เสียงของคุณเอง',k=>/^(bright|clean)$/.test(k)],['เปลี่ยนเป็นเสียงผู้หญิง',(k,v)=>v.group],['เสียงการ์ตูน',(k,v)=>!v.group&&!/^(bright|clean)$/.test(k)]].map(([n,f])=>`<optgroup label="${n}">${Object.entries(Mine.EFFECTS).filter(([k,v])=>f(k,v)).map(([k,v])=>`<option value="${k}" ${k===on?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
 const meBox=q=>`<div class="me"><b>พากย์เอง</b><div class="row">${byApp()?`${PHONE?`<button class="s hot" data-r="app">${q.rec?'อัดใหม่ด้วยแอปของมือถือ':'อัดด้วยแอปของมือถือ'}</button>`:''}<button class="s ${PHONE?'':'hot'}" data-r="pick">เลือกไฟล์เสียง</button>${mic.no?'<button class="s" data-r="rec">ลองไมค์อีกครั้ง</button>':''}`:`<button class="s ${mic.q===q?'go':'hot'}" data-r="rec">${mic.q===q?'หยุดอัด':q.rec?'อัดใหม่':'อัดเสียงฉากนี้'}</button><button class="s" data-r="pick" ${mic.q?'disabled':''}>เลือกไฟล์เสียง</button>`}${q.rec?'<button class="s" data-r="hear">ฟังเสียงที่อัด</button><button class="s" data-r="del">ลบเสียงที่อัด</button>':''}</div><progress id="lv-${q.id}" max="1" value="0" ${mic.q===q?'':'hidden'}></progress>${q.rec?`<label>ทำเสียงให้เป็น<select id="fx-${q.id}" data-r="fx">${fxList(q.fx)}</select></label><button class="s" data-r="all">ใช้เสียงแบบนี้ทุกฉากที่อัด</button>`:''}<input id="rf-${q.id}" type="file" accept="audio/*" data-r="file" aria-label="ไฟล์เสียงของฉากนี้" hidden><input id="ra-${q.id}" type="file" accept="audio/*" capture data-r="file" aria-label="อัดเสียงของฉากนี้" hidden>${byApp()&&PHONE&&!q.rec?'<p class="hint">แอปอัดเสียงจะเปิดขึ้นมาบังบท อ่านบทให้คล่องก่อนกด อัดเสร็จแล้วกดบันทึกหรือตกลง เสียงจะกลับมาที่ฉากนี้เอง</p>':''}<p class="msg" id="rm-${q.id}" role="status">${mic.says?.q===q?mic.says.t:''}</p></div>`;
-function scenes(){const b=$('scenes');b.textContent='';st.scenes.forEach((q,i)=>{q.id??=++uid;uid=Math.max(uid,q.id);const e=document.createElement('div');e.className='scene';e.innerHTML=`<div><canvas width="144" height="256" role="button" tabindex="0" aria-label="ดูฉาก ${i+1}"></canvas></div><div><label>ข้อความบนจอ<input id="sc-${q.id}" data-f="screen"></label><label>บทพูด<textarea id="sy-${q.id}" rows="2" data-f="say"></textarea></label><div class="mini"><label>วินาที<input id="se-${q.id}" type="number" min="2" max="30" data-f="sec"></label><label>ภาพวาดเมื่อไม่มีรูป<select id="ar-${q.id}" data-f="art">${Object.entries(ART).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div><div class="me"><label>พรอมต์รูปของฉากนี้ แก้แล้วกดวาดได้เลย<textarea id="ip-${q.id}" rows="5" maxlength="1200" data-p></textarea></label><div class="row"><button class="s hot" data-a="ai">${q.pic?`ให้ ${AI} วาดใหม่ตามพรอมต์`:`ให้ ${AI} วาดตามพรอมต์`}</button><button class="s" data-a="base">คืนพรอมต์เดิม</button>${/data-move="(blink|talk)"/.test(imgs.get(q.pic)?.text||'')?`<button class="s" data-a="depth">${/data-stack="behind"/.test(imgs.get(q.pic).text)?'ย้ายตัวละครมาหน้าของ':'ย้ายตัวละครไปหลังของ'}</button>`:''}<button class="s" data-a="noimg" ${q.pic?'':'hidden'}>เอารูปออก</button></div><p class="msg" id="pm-${q.id}" role="status"></p><label>หรือใส่รูปเอง<input id="im-${q.id}" type="file" accept="image/*"></label></div>${meBox(q)}<div class="row"><button class="s" data-a="up" ${i?'':'disabled'}>เลื่อนขึ้น</button><button class="s" data-a="down" ${i<st.scenes.length-1?'':'disabled'}>เลื่อนลง</button><button class="s" data-a="del" ${st.scenes.length>1?'':'disabled'}>ลบฉาก</button></div></div>`;
+function scenes(){const b=$('scenes');b.textContent='';st.scenes.forEach((q,i)=>{q.id??=++uid;uid=Math.max(uid,q.id);const e=document.createElement('div');e.className='scene';e.innerHTML=`<div><canvas width="144" height="256" role="button" tabindex="0" aria-label="ดูฉาก ${i+1}"></canvas></div><div><label>ข้อความบนจอ<input id="sc-${q.id}" data-f="screen"></label><label>บทพูด<textarea id="sy-${q.id}" rows="2" data-f="say"></textarea></label><div class="mini"><label>วินาที<input id="se-${q.id}" type="number" min="2" max="30" data-f="sec"></label><label>ภาพวาดเมื่อไม่มีรูป<select id="ar-${q.id}" data-f="art">${Object.entries(ART).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div><div class="me"><label>พรอมต์รูปของฉากนี้ แก้แล้วกดวาดได้เลย<textarea id="ip-${q.id}" rows="5" maxlength="1200" data-p></textarea></label><div class="row"><button class="s hot" data-a="ai">${q.pic?`ให้ ${AI} วาดใหม่ตามพรอมต์`:`ให้ ${AI} วาดตามพรอมต์`}</button><button class="s" data-a="base">คืนพรอมต์เดิม</button>${unbuilt(q)?`<button class="s" data-a="mend">ต่อตัวละครให้ใหม่</button><button class="s" data-a="depth">${/data-stack="behind"/.test(imgs.get(q.pic).text)?'ย้ายตัวละครมาหน้าของ':'ย้ายตัวละครไปหลังของ'}</button>`:''}<button class="s" data-a="noimg" ${q.pic?'':'hidden'}>เอารูปออก</button></div>${poseBox(q)}<p class="msg" id="pm-${q.id}" role="status"></p><label>หรือใส่รูปเอง<input id="im-${q.id}" type="file" accept="image/*"></label></div>${meBox(q)}<div class="row"><button class="s" data-a="up" ${i?'':'disabled'}>เลื่อนขึ้น</button><button class="s" data-a="down" ${i<st.scenes.length-1?'':'disabled'}>เลื่อนลง</button><button class="s" data-a="del" ${st.scenes.length>1?'':'disabled'}>ลบฉาก</button></div></div>`;
 e.querySelectorAll('[data-f]').forEach(x=>{const f=x.dataset.f;x.value=q[f]??'';x.oninput=()=>{q[f]=f==='sec'?Math.min(30,Math.max(2,+x.value||2)):x.value;at=i;$('total').textContent=total();still();check();keep()}});
 {const x=e.querySelector('[data-p]'),b=e.querySelector('[data-a=base]'),show=()=>{b.hidden=!q.want?.trim()||q.want===q.base};x.value=wish(q);show();x.oninput=()=>{q.want=x.value;show();keep()};x.onblur=()=>{if(!x.value.trim()){q.want=q.base||'';x.value=wish(q);show();keep()}};
 e.querySelectorAll('[data-f=say],[data-f=art]').forEach(y=>y.addEventListener('input',()=>{if(!q.want?.trim())x.value=wish(q)}))}
 e.querySelector('[id^=im-]').onchange=async v=>{const f=v.target.files[0];if(!f)return;try{await setPic(q,await createImageBitmap(f),false)}catch{say('msg','เปิดรูปนี้ไม่ได้ ลองไฟล์ JPG หรือ PNG')}};
 e.querySelectorAll('[data-r]').forEach(x=>{const r=x.dataset.r;if(r==='fx')x.onchange=()=>setFx([q],x.value);else if(r==='file'){x.onchange=()=>x.files[0]&&takeFile(q,x.files[0]);x.oncancel=()=>tellMe(q,x.capture||x.hasAttribute('capture')?'ยังไม่ได้เสียงกลับมา ถ้าแอปอัดเสียงไม่เปิดหรือไม่มีปุ่มส่งกลับ ให้อัดเก็บไว้ในมือถือก่อน แล้วกด “เลือกไฟล์เสียง”':'')}else if(r==='app'||r==='pick')x.onclick=()=>{if(busy||mic.q)return;hush();$((r==='app'?'ra-':'rf-')+q.id).click()};else x.onclick=()=>r==='rec'?record(q):r==='hear'?hearMine(q):r==='all'?setFx(st.scenes.filter(z=>z.rec),q.fx,q):dropMine(q)});
 const c=e.querySelector('canvas');c.onclick=()=>{at=i;still();cv.scrollIntoView({block:'center',behavior:'smooth'})};c.onkeydown=v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();c.click()}};
-e.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='ai'){abort=new AbortController();halt=false;aiPics([q],false,'pm-'+q.id);return}if(a==='base'){q.want=q.base||'';scenes();keep();return}if(a==='depth'){depth(q);return}if(a==='noimg'){push();q.pic=q.ai=undefined;at=i;scenes();check();keep();return}{push();if(a==='del')st.scenes.splice(i,1);else{const j=a==='up'?i-1:i+1;[st.scenes[i],st.scenes[j]]=[st.scenes[j],st.scenes[i]]}}at=0;scenes();check();keep()});
-b.append(e)});$('recast').hidden=!st.cast.some(r=>r.svg)&&!st.scenes.some(q=>q.ai);$('total').textContent=total();if(drawing||!sample)b.querySelectorAll('[data-a=ai]').forEach(x=>x.disabled=true);still()}
+wirePose(e,q);
+e.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='ai'){abort=new AbortController();halt=false;aiPics([q],false,'pm-'+q.id);return}if(a==='base'){q.want=q.base||'';scenes();keep();return}if(a==='depth'){depth(q);return}if(a==='stage'){if(!busy&&!drawing)stageAll([q],'pm-'+q.id);return}if(a==='mend'){mend([q],'pm-'+q.id);return}if(a==='noimg'){push();q.pic=q.ai=undefined;at=i;scenes();check();keep();return}{push();if(a==='del')st.scenes.splice(i,1);else{const j=a==='up'?i-1:i+1;[st.scenes[i],st.scenes[j]]=[st.scenes[j],st.scenes[i]]}}at=0;scenes();check();keep()});
+b.append(e)});jobUI();$('recast').hidden=!st.cast.some(r=>r.svg)&&!st.scenes.some(q=>q.ai);$('mendall').hidden=!st.scenes.some(unbuilt);$('total').textContent=total();if(drawing||!sample)b.querySelectorAll('[data-a=ai]').forEach(x=>x.disabled=true);still()}
 function days(){const b=$('days');b.textContent='';st.plan.forEach((p,i)=>{const e=document.createElement('div');e.className='day';const d=document.createElement('b'),m=document.createElement('div'),k=document.createElement('small'),x=document.createElement('button');d.textContent='วันที่ '+(i+1);m.textContent=p.topic;k.textContent=KINDS[p.kind]+(p.done?' • เขียนแล้ว':'');m.append(k);x.id='day-'+i;x.textContent='เปิด';x.onclick=()=>{keep();push();st.day=null;st.kind=p.kind;st.d={...st.d,topic:p.topic};if(p.done){st.scenes=clone(p.done.scenes).map(q=>({...q,id:undefined}));st.caption=p.done.caption;st.day=i;done('เปิดบทของวันที่ '+(i+1)+' แล้ว')}else{const z=SAMPLE[p.kind];if(z.topic===p.topic){st.scenes=clone(z.scenes);st.caption=z.caption;done('เปิดบทตัวอย่างแล้ว')}else{done('ใส่หัวข้อแล้ว กำลังให้ '+AI+' เขียน');write()}}scrollTo({top:0,behavior:'smooth'})};e.append(d,m,x);b.append(e)})}
 function check(){const t=[st.caption,...st.scenes.flatMap(q=>[q.say,q.screen])].join('\n'),w=[];if(/(กว่า|เกิน)\s*30\s*(%|เปอร์เซ็นต์)|กว่าสามสิบเปอร์เซ็นต์/.test(t))w.push('มีคำว่า “กว่า 30%” ควรใช้ “ถ้าโดนหัก 30%” เพราะแต่ละร้านจ่ายไม่เท่ากัน');if(/grab|แกร็บ|line ?man|ไลน์แมน|shopee|ช้อปปี้|robinhood|โรบินฮู้ด/i.test(t))w.push('มีชื่อแอปอื่น แนะนำให้เอาออก');if(st.kind==='review'){if(!st.d.shop)w.push('ยังไม่ได้ใส่ชื่อร้าน');if(!st.d.price)w.push('ยังไม่ได้ใส่ราคา');if(!st.d.joined&&!/ยังไม่ได้อยู่ในระบบ/.test(st.caption))w.push('ร้านยังไม่เข้าร่วม ควรบอกในแคปชันว่ายังไม่ได้อยู่ในระบบส่งของ 0%');w.push('ขออนุญาตร้านก่อนใช้รูปของร้าน')}if(st.kind==='story'&&!/สมมติ|สมมุติ/.test(st.caption))w.push('ควรบอกในแคปชันว่าเป็นเรื่องสมมติ');if(st.scenes.some(q=>q.ai))w.push(st.kind==='review'?'มีรูปจาก AI อย่าใช้แทนอาหารจริงของร้าน ควรใช้รูปถ่ายจริงที่ร้านอนุญาต':'มีรูปจาก AI ควรบอกในโพสต์ว่าเป็นภาพประกอบ');{const x=st.scenes.map((q,i)=>q.rec&&q.recFor!==q.say?i+1:0).filter(Boolean);if(x.length)w.push(`บทฉาก ${x.join(', ')} เปลี่ยนหลังอัดเสียง ควรอัดใหม่`)}const n=total();if(n>60)w.push(`คลิปยาว ${n} วินาที ลองตัดให้ไม่เกิน 60`);$('warn').innerHTML='';w.forEach(x=>{const l=document.createElement('li');l.textContent=x;$('warn').append(l)})}
 function push(){past.push(JSON.stringify({day:st.day??null,kind:st.kind,d:st.d,scenes:st.scenes,caption:st.caption}));if(past.length>20)past.shift()}
@@ -748,9 +1279,9 @@ const castTold=()=>{const l=st.cast.filter(told);return l.length?`\nตัวล
 async function ask(kind,d,signal){const info=kind==='review'?`\nชื่อร้าน: ${d.shop||'(ไม่ระบุ)'}\nเมนู: ${d.menu||'(ไม่ระบุ)'}\nราคา: ${d.price?d.price+' บาท':'(ไม่ระบุ ห้ามเดา)'}\nพิกัด: ${d.place||'(ไม่ระบุ)'}\n${d.joined?'ร้านเข้าร่วมกับ 0% แล้ว':'ร้านยังไม่เข้าร่วม แคปชันต้องมีประโยค "ร้านนี้ยังไม่ได้อยู่ในระบบส่งของ 0%"'}`:'';
 const r=await sample.json(`${RULES}\n\nประเภท: ${KINDS[kind]}\nเรื่อง: ${d.topic}${info}${kind==='story'?'\nเล่าเป็นเรื่องสั้นมีตัวละครสมมติ 1-2 ตัว มีเปิดเรื่อง ปัญหา จุดพลิก และตอนจบอุ่นใจ ห้ามทำให้เข้าใจว่าเป็นเรื่องจริง แคปชันต้องมีคำว่า "เรื่องสมมติ"':''}${castTold()}\nถ้าเรื่องที่ให้มาเป็นเนื้อหายาว ให้ย่อจากเนื้อหานั้น ไม่เพิ่มข้อเท็จจริงใหม่\n\nเขียนบทคลิปการ์ตูน 20-35 วินาที 5 ฉาก ฉากแรกต้องหยุดคนเลื่อนใน 3 วินาที และแคปชันพร้อมแฮชแท็กไม่เกิน 4 อัน\nตอบเป็น JSON เท่านั้น: {"scenes":[{"sec":จำนวนเต็ม 3-8,"screen":"ข้อความบนจอไม่เกิน 35 ตัวอักษร ไม่มีอีโมจิ","say":"บทพูดไม่เกิน 90 ตัวอักษร","pic":"บรรยายภาพการ์ตูนของฉากนี้ ใครทำอะไร ที่ไหน อะไรขยับ ถ้ามีตัวละครให้บอกหน้าตา ทรงผม และสีเสื้อผ้าซ้ำทุกฉาก บอกด้วยว่าใครอยู่หน้าหรือหลังอะไร คนทำอาหารหรือขายของต้องยืนหลังเตาหรือเคาน์เตอร์ ไม่เกิน 300 ตัวอักษร","art":"หนึ่งใน ${Object.keys(ART).join('|')}"}],"caption":"..."}\nart: coins7 = เงินหาย, coins10 = เงินครบ, fee ใช้เฉพาะตัวอย่างส่ง 5 กม. 40 บาท`,{signal});
 const sc=(Array.isArray(r?.scenes)?r.scenes:[]).slice(0,8).map(q=>({...s(Math.min(15,Math.max(2,Math.round(+q.sec)||5)),String(q.say||''),String(q.screen||''),ART[q.art]?q.art:'plate'),want:String(q.pic||'').slice(0,600),base:String(q.pic||'').slice(0,600)}));if(!sc.length||!r.caption)throw{code:'bad'};return{scenes:sc,caption:String(r.caption)}}
-const err=e=>({rate_limited:`ใช้ ${AI} ถี่เกินไป รอสักครู่แล้วลองใหม่`,not_granted:'ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude',aborted:'หยุดแล้ว',badkey:'คีย์ใช้ไม่ได้ ตรวจว่าคัดลอกมาครบ',quota:'ใช้โควตาฟรีของ Google ครบแล้ว รอสักครู่แล้วลองใหม่ ถ้ายังไม่ได้ให้ลองใหม่พรุ่งนี้',minute:'Google ให้ใช้ได้จำกัดต่อนาที รอ 1 นาทีแล้วลองใหม่',day:out?`ใช้โควตาฟรีของวันนี้ครบแล้ว ใช้ได้อีก ${out.resets()}`:'',unpaid:'รูปแบบเหมือนถ่ายต้องเปิดชำระเงินกับ Google เลือก “การ์ตูนขยับได้” เพื่อใช้ฟรี',denied:'Google ไม่อนุญาตให้คีย์นี้ใช้บริการนี้',offline:'ต่อ Google ไม่ได้ เช็กอินเทอร์เน็ต'}[e?.code]||`${AI} ทำไม่สำเร็จ ลองกดอีกครั้ง`);
+const err=e=>({rate_limited:e?.reason==='usage_limit'?'ใช้โควตา Claude ของคุณครบแล้ว รอให้โควตารีเซ็ตแล้วทำต่อได้ งานที่ทำไว้ยังอยู่':`ใช้ ${AI} ถี่เกินไป รอสักครู่แล้วลองใหม่`,cancelled:'หยุดแล้ว',sampling_disabled:'บัญชีนี้เรียก Claude จากหน้านี้ไม่ได้',session_expired:'ต้องเข้าสู่ระบบ Claude ใหม่ก่อน',refused:'Claude ไม่ทำตามคำสั่งนี้ ลองแก้พรอมต์',images_unavailable:'หน้านี้ส่งรูปให้ Claude ไม่ได้ พิมพ์ลักษณะแทนได้',not_granted:'ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude',aborted:'หยุดแล้ว',badkey:'คีย์ใช้ไม่ได้ ตรวจว่าคัดลอกมาครบ',quota:'ใช้โควตาฟรีของ Google ครบแล้ว รอสักครู่แล้วลองใหม่ ถ้ายังไม่ได้ให้ลองใหม่พรุ่งนี้',minute:'Google ให้ใช้ได้จำกัดต่อนาที รอ 1 นาทีแล้วลองใหม่',day:out?`ใช้โควตาฟรีของวันนี้ครบแล้ว ใช้ได้อีก ${out.resets()}`:'',unpaid:'รูปแบบเหมือนถ่ายต้องเปิดชำระเงินกับ Google เลือก “การ์ตูนขยับได้” เพื่อใช้ฟรี',denied:'Google ไม่อนุญาตให้คีย์นี้ใช้บริการนี้',offline:'ต่อ Google ไม่ได้ เช็กอินเทอร์เน็ต'}[e?.code]||`${AI} ทำไม่สำเร็จ ลองกดอีกครั้ง`);
 let drawing=false;
-const lock=b=>{['write','auto','more','all','replan','allpics'].forEach(i=>$(i).disabled=b||!sample);document.querySelectorAll('[data-a=ai],[data-c=ai],#recast').forEach(x=>x.disabled=b||!sample);document.querySelectorAll('[data-c=pick],[data-c=del],#addwho,#addwhat').forEach(x=>x.disabled=b);drawing=b;document.querySelectorAll('#days button').forEach(x=>x.disabled=b)};
+const lock=b=>{['write','auto','more','all','replan','allpics'].forEach(i=>$(i).disabled=b||!sample);document.querySelectorAll('[data-a=ai],[data-c=ai],#recast').forEach(x=>x.disabled=b||!sample);document.querySelectorAll('[data-c=pick],[data-c=del],#addwho,#addwhat,#addkit,#kitall,#handkit,[data-c=kit],.maker button,.stage select,.stage button').forEach(x=>x.disabled=b);drawing=b;document.querySelectorAll('#days button').forEach(x=>x.disabled=b)};
 const none=out?'ใส่ Gemini API key ก่อนใช้ปุ่มนี้':'ตอนนี้เรียก Claude จากหน้านี้ไม่ได้ ยังใช้บทตัวอย่างและแก้เองได้';
 async function write(){if(!sample){say('msg',none);return false}const k=st.kind,d={...st.d};lock(true);if(!abort||abort.signal.aborted)abort=new AbortController();say('msg',`${AI} กำลังเขียน…`);try{const r=await ask(k,d,abort?.signal);keep();push();st.day=null;st.kind=k;st.d=d;st.scenes=r.scenes;st.caption=r.caption;done('เขียนเสร็จแล้ว อ่านทวนก่อนสร้างวิดีโอ');lock(false);return true}catch(e){say('msg',err(e));lock(false);return false}}
 /** A first prompt for a scene that has none yet. */
@@ -758,10 +1289,8 @@ const FIRST={coins7:'เจ้าของร้านอาหารเล็�
 const wish=q=>q.want?.trim()||`${FIRST[q.art]||FIRST.plate}${q.say||q.screen?` ให้เข้ากับบทพูดว่า "${(q.say||q.screen).trim()}"`:''}`;
 const BRUSH='การ์ตูนแบนสวยเหมือนนักวาดมืออาชีพ บรรยากาศชุมชนไทยอบอุ่น แถวชลบุรี - บางแสน โทนสีเหลือง กรมท่า แดง กับสีจริงของสิ่งของ มีแสงและเงา ตัวละครหน้าตาเป็นมิตร คนทำอาหารยืนหลังเตา อุปกรณ์อยู่ด้านหน้า',brush=()=>st.brush?.trim()||BRUSH;
 const MOVES=`drive = รถหรือยานพาหนะวิ่งเข้าฉากจากซ้าย ต้องหันหน้าไปทางขวา
-walk = คนเดินเข้าฉากจากซ้าย
 float = ลอยเบาๆ เช่น เมฆ ลูกโป่ง
 sway = เอนไปมาโดยยึดฐาน เช่น ต้นไม้ ธง
-wave = โบกหรือขยับแขน
 bounce = กระโดดดีใจ
 spin = หมุนรอบตัว เช่น ล้อรถ พัดลม
 pulse = เต้นเล็กใหญ่ เช่น หัวใจ ป้าย
@@ -780,29 +1309,73 @@ ${qs.map((q,i)=>`ภาพที่ ${i+1}: ${wish(q)}`).join('\n')}
 กติกาการวาด: เต็มกรอบ รูปทรงโค้งเนียน สัดส่วนถูกต้อง ถ้าตัวละครเดิมอยู่หลายภาพต้องหน้าตาและเสื้อผ้าเหมือนเดิม สีประจำเพจคือ เหลือง #ffc72e กรมท่า #14264a แดง #d8321f ครึ่งบนเรียบโล่งเพราะมีข้อความทับ ตัวแบบหลักอยู่ช่วง y 480 ถึง 1000 ใต้นั้นเป็นแค่พื้น เพราะมีซับทับ ห้ามมีตัวหนังสือ โลโก้ รูปภายนอก หรือ script ใช้ attribute แทน class และ style ใช้ไม่เกิน 80 ชิ้นต่อภาพ
 กติกาลำดับชั้นและตำแหน่ง สำคัญที่สุด: ใน <svg> ทุกภาพให้มีกลุ่มชั้นนอกสุดเรียงตามนี้ และไม่วางอะไรนอกกลุ่ม
 <g data-layer="back"> ท้องฟ้า ผนัง ชั้นวาง พื้น และของที่อยู่ไกลกว่าคน
-<g data-layer="people"> คนหรือสัตว์
+<g data-layer="people"> คนตามกติกาคนด้านล่าง สัตว์ให้ครอบทั้งตัวด้วย <g data-animal="1">
 <g data-layer="front"> ของที่อยู่ระหว่างคนกับคนดู เช่น เคาน์เตอร์ โต๊ะ เตา กระทะ หม้อ เขียง จาน กล่องอาหาร
-<g data-layer="hands"> แขนท่อนล่าง มือ และของที่ถืออยู่ เช่น ตะหลิว ทัพพี เฉพาะเมื่อมือยื่นมาเหนือของในชั้น front
-ฉากทำอาหาร ขายของ หรือนั่งโต๊ะ: คนอยู่หลังเคาน์เตอร์ เตา หรือโต๊ะเสมอ หันหน้ามาทางคนดู เห็นแค่ครึ่งตัวบน คางอยู่ราว y 690 ขอบบนของเคาน์เตอร์อยู่ราว y 840 กว้างเกือบเต็มจอและทึบ บังตัวตั้งแต่เอวลงไป เตา กระทะ หม้อ จาน ตั้งบนเคาน์เตอร์ ฐานแตะขอบบนพอดี ไม่ลอย ไม่สูงเกิน y 710 จึงไม่บังหน้า มือต้องไปถึงด้ามกระทะหรือทัพพีจริง คนในฉากนี้ไม่ใช้ walk หรือ bounce
-ฉากขี่รถ: คนกับรถอยู่ในกลุ่ม drive เดียวกันในชั้น people วาดขาข้างไกล รถ ลำตัว แล้วขาข้างใกล้
-ฉากยืนหรือเดิน: เท้าแตะพื้นราว y 1000 ของที่อยู่ข้างหลังคนใส่ชั้น back
-ก่อนตอบให้ตรวจทุกภาพว่า อุปกรณ์ที่คนกำลังใช้อยู่ในชั้น front ไม่ใช่หลังตัวคน
-${castNote()}กติกาแอนิเมชัน: สิ่งที่ควรขยับให้ครอบด้วย <g data-move="ชื่อ"> ภาพละ 3 ถึง 7 กลุ่ม วาดในตำแหน่งสุดท้ายของมัน กลุ่มหนึ่งต้องมีครบทุกชิ้นของสิ่งนั้น ซ้อนกันได้ เช่น ล้อ spin อยู่ใน รถ drive หรือ ตา blink และแขน wave อยู่ในตัวคน แขนให้ใส่ data-pivot="x y" ที่หัวไหล่ ชื่อที่ใช้ได้:
+กติกาคน สำคัญมาก: วาดเฉพาะหัว ห้ามวาดคอ ลำตัว แขน มือ ขา หรือของที่ถือ แอปจะประกอบตัวให้ต่อกับหัวเอง ใส่คนละ 1 กลุ่มในชั้น people แบบนี้
+<g data-person="ชื่อสั้น" data-x="360" data-size="1" data-pose="phone" data-hold="phone" data-top="#d8321f" data-bottom="#14264a" data-skin="#e3a878" data-wear="apron" data-wear-color="#ffffff"> หัว </g>
+หัว วาดในกรอบ 200x200 หันหน้าตรง คางอยู่ที่จุด (100,196) หน้ากว้างราว 120 มีผม หู คิ้ว จมูก และหมวกถ้ามี ตาครอบด้วย <g data-move="blink"> ปากครอบด้วย <g data-move="talk"> สีหน้าตามเรื่อง ห้ามมีอะไรบังหน้า
+data-x = ตำแหน่งกลางตัวจากซ้าย 0 ถึง 720 หลายคนให้ห่างกันอย่างน้อย 220 / data-size = 1 ผู้ใหญ่ 0.75 เด็ก
+data-pose = stand ยืน, phone ดูโทรศัพท์, cook ทำอาหาร, carry ถือของสองมือ, give ยื่นของ, wave โบกมือ, point ชี้, cheer ดีใจ, ride ขี่มอเตอร์ไซค์ (แอปวาดมอเตอร์ไซค์และกล่องท้ายให้ ห้ามวาดซ้ำ ใส่สีด้วย data-bike และ data-box)
+data-hold = none, phone, bag, box, plate, money, spatula
+data-top สีเสื้อ data-bottom สีกางเกง data-skin สีผิวเดียวกับหน้า data-wear = apron หรือ vest หรือไม่ใส่ / เพิ่มได้ data-legs="skirt" data-sleeve="long" data-build="big" data-move="walk" ถ้าเดินเข้าฉาก
+คนเดิมในหลายภาพต้องใช้หัวและสีเดิม
+ฉากทำอาหาร ขายของ หรือนั่งโต๊ะ: ในชั้น front วาดเคาน์เตอร์ทึบ กว้างเกือบเต็มจอ ขอบบนอยู่ที่ y 840 ลงไปถึงราว y 1000 แล้ววางเตา กระทะ หม้อ จาน บนเคาน์เตอร์ ฐานแตะขอบบนพอดี ไม่ลอย ไม่สูงเกิน y 730 แอปจะให้คนยืนหลังเคาน์เตอร์เอง
+ฉากยืน เดิน หรือขี่รถ: พื้นหรือถนนอยู่ที่ y 1000 ลงไป ของที่อยู่ข้างหลังคนใส่ชั้น back ชั้น front ใส่เฉพาะของเล็กที่ไม่บังคน
+ก่อนตอบให้ตรวจทุกภาพว่า อุปกรณ์ที่คนกำลังใช้อยู่ในชั้น front และไม่มีลำตัวหรือแขนที่วาดเอง
+${castNote()}กติกาแอนิเมชัน: สิ่งที่ควรขยับให้ครอบด้วย <g data-move="ชื่อ"> ภาพละ 3 ถึง 7 กลุ่ม วาดในตำแหน่งสุดท้ายของมัน กลุ่มหนึ่งต้องมีครบทุกชิ้นของสิ่งนั้น ซ้อนกันได้ เช่น ล้อ spin อยู่ใน รถ drive ไม่ต้องครอบคน เพราะแอปขยับคนให้ ชื่อที่ใช้ได้:
 ${MOVES}
 ตอบเป็นโค้ด <svg> ${qs.length} ชุดเรียงกันอย่างเดียว`;
 /** first(q): this scene has not been tried yet, so a drawing without the cast is sent back once. */
 async function draws(qs,first){if(out&&$('look').value==='photo')return[await createImageBitmap(await out.picture(`Photorealistic vertical photo for a short video about community food delivery in Chonburi, Thailand. Scene: ${wish(qs[0])}. ${st.cast.filter(r=>r.look).map(r=>`Recurring ${inBox(r)?'object':'fictional person'}: ${r.look}.`).join(' ')} Cooks and sellers stand behind the stove or counter, with the cookware in front of them. ${st.brush?.trim()?`Style notes: ${st.brush.trim()}. `:''}Warm natural light, real everyday Thai setting, candid. Keep the top 45% simple and uncluttered. No text, no letters, no logos, no brand names, no app screens.`))];
-const r=await(out?out.sketch:sample)(drawPrompt(qs),{cache:false,modelTier:'complex',...(abort&&!abort.signal.aborted?{signal:abort.signal}:{})}),all=(r.text||'').replace(/<!--[\s\S]*?-->/g,'').match(/<svg[\s\S]*?<\/svg>/g)||[],got=qs.map(()=>null);
-for(const[i,x]of all.entries()){const n=+/data-scene=["']?(\d+)/.exec(x.slice(0,300))?.[1]||i+1;if(qs[n-1]&&!got[n-1])try{const p=place(x);if(first(qs[n-1])&&st.cast.some((r,i)=>r.svg&&r.all&&!p.hit.has(i+1)))continue;got[n-1]=await moving(/data-layer=["']?people/.test(p.text)||COOK.test(wish(qs[n-1]))?stack(p.text,true):p.text)}catch{}}
+const opts=()=>({cache:false,modelTier:st.fine?'complex':'default',...(abort&&!abort.signal.aborted?{signal:abort.signal}:{})});let r;
+/* Claude draws one scene in an answer, and answers two at once. */
+if(out)r=await out.sketch(drawPrompt(qs),opts());else{const l=await Promise.allSettled(qs.map(q=>sample(drawPrompt([q]),opts())));if(l.every(x=>x.status==='rejected'))throw l[0].reason;r={text:l.map((x,i)=>x.status==='fulfilled'?(/<svg[\s\S]*?<\/svg>/.exec(x.value.text)?.[0]||'').replace(/data-scene=["'][^"']*["']/,'').replace('<svg',`<svg data-scene="${i+1}"`):'').join('\n')}}
+const all=(r.text||'').replace(/<!--[\s\S]*?-->/g,'').match(/<svg[\s\S]*?<\/svg>/g)||[],got=qs.map(()=>null);
+for(const[i,x]of all.entries()){const n=+/data-scene=["']?(\d+)/.exec(x.slice(0,300))?.[1]||i+1;if(qs[n-1]&&!got[n-1])try{const p=place(x,wish(qs[n-1]));if(first(qs[n-1])&&st.cast.some((r,i)=>r.svg&&r.all&&!p.hit.has(i+1)))continue;got[n-1]=await moving(!p.n&&(/data-layer=["']?people/.test(p.text)||COOK.test(wish(qs[n-1])))?stack(p.text,true):p.text)}catch{}}
 return got}
-/** Google counts requests, so its models draw up to three scenes in one; Claude's answers are shorter, so there it is one. */
-async function aiPics(list,auto,also){if(!sample){say('picmsg',none);return{n:0}}if(!list.length){say('picmsg','ทุกฉากมีรูปแล้ว');return{n:0}}
-const tell=t=>{say('picmsg',t);if(auto)say('automsg',t);if(also&&$(also))say(also,t)},photo=out&&$('look').value==='photo',size=out&&!photo?3:1;lock(true);let n=0,left=[...list],bad=null;const tries=new Map();
+/** Google counts requests, so its models draw up to three scenes in one; Claude draws two side by side. */
+async function aiPics(list,auto,also){if(!list.length){say('picmsg','ทุกฉากมีรูปแล้ว');return{n:0}}if(artist()==='kit'&&(auto||list.length>1))return stageAll(list,also||(auto?'automsg':'picmsg'));if(out?.artist==='claude'&&$('look').value!=='photo'){showHand(list,auto);return{n:0,hand:true}}if(!sample){say('picmsg',none);return{n:0}}
+let awake=null;navigator.wakeLock?.request('screen').then(w=>{awake=w},()=>{});
+const tell=t=>{say('picmsg',t);if(auto)say('automsg',t);if(also&&$(also))say(also,t)},photo=out&&$('look').value==='photo',size=photo?1:out?3:2;lock(true);let n=0,left=[...list],bad=null;const tries=new Map();
 try{if(!photo)await readyCast(tell);while(left.length&&!halt){const qs=left.slice(0,size);tell(`${AI} กำลังวาดรูป ${n+1}${qs.length>1?`-${n+qs.length}`:''} จาก ${list.length} ${size>1?'ใช้เวลาราว 1-2 นาทีต่อรอบ':''}`);const got=await draws(qs,q=>!tries.get(q));
 for(const[i,q]of qs.entries()){if(got[i]&&st.scenes.includes(q)){await setPic(q,got[i],true);n++}else if(!got[i]){tries.set(q,(tries.get(q)||0)+1)}}
 left=left.filter(q=>st.scenes.includes(q)&&!(qs.includes(q)&&got[qs.indexOf(q)])&&(tries.get(q)||0)<2)}
 if(n<list.length&&!halt)bad={code:'bad'}}catch(e){bad=e}
-tell(bad?`${err(bad)}${n?` ได้แล้ว ${n} รูป`:''}`:`ได้รูปใหม่ ${n} รูป ถ้ายังไม่ถูกใจ แก้พรอมต์แล้วกดวาดอีกครั้ง`);lock(false);return{n,bad}}
+tell(bad?`${err(bad)}${n?` ได้แล้ว ${n} รูป`:''}`:`ได้รูปใหม่ ${n} รูป ถ้ายังไม่ถูกใจ แก้พรอมต์แล้วกดวาดอีกครั้ง`);lock(false);awake?.release().catch(()=>{});
+if(out&&!photo&&!halt&&['day','quota'].includes(bad?.code)){showHand(list.filter(q=>left.includes(q)),auto);return{n,bad,hand:true}}return{n,bad}}
+/* ---------- Claude draws for the web version: the job goes there and the pictures come back through the clipboard, because no other page can use someone's Claude plan ---------- */
+const CLAUDE='https://claude.ai/artifact/6oiB6GrmjMnbX3GkF5ULnH';
+const squeeze=async(b,how)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(how)).arrayBuffer());
+async function wrapUp(o){const b=await squeeze(JSON.stringify(o),new CompressionStream('gzip'));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return'ZC1:'+btoa(s)+':END'}
+async function unwrap(t){const m=/ZC1:([A-Za-z0-9+/=\s]+):END/.exec(t);if(!m)return null;try{return JSON.parse(new TextDecoder().decode(await squeeze(Uint8Array.from(atob(m[1].replace(/\s/g,'')),c=>c.charCodeAt(0)),new DecompressionStream('gzip'))))}catch{return null}}
+/** Copies text; where the page may not use the clipboard, leaves it selected in the box. */
+async function copyOut(t,box){try{await navigator.clipboard.writeText(t);return true}catch{}box.hidden=false;box.value=t;box.focus();box.select();try{if(document.execCommand('copy')){box.value='';return true}}catch{}return false}
+const newKey=()=>Math.random().toString(36).slice(2,10);let parcel=null,reading=false;
+function showHand(list,next){for(const q of list)q.k??=newKey();st.hand={ks:list.map(q=>q.k),next:!!next};keep();handUI();$('hand').scrollIntoView({block:'center',behavior:'smooth'})}
+const handed=()=>st.hand?st.scenes.filter(q=>st.hand.ks.includes(q.k)):[];
+function handUI(){const l=out?handed():[];$('hand').hidden=!l.length;parcel=null;if(!l.length)return;$('handskip').hidden=!st.hand.next;say('handsay',`มี ${l.length} ฉากที่รอวาด รูปที่วาดแล้วและเสียงที่ทำไว้ยังอยู่${st.hand.next?' พอได้รูปกลับมา แอปจะพากย์และทำวิดีโอต่อเอง':''}`);const me=st.hand;job(l).then(p=>{if(st.hand===me)parcel=p})}
+async function job(l){const cast=[];for(const r of st.cast){const c={id:r.id,role:r.role,kit:r.kit,kind:r.kind,name:r.name,look:r.look,all:r.all,svg:r.svg};if(!r.svg&&r.pic){const m=imgs.get(r.pic);if(m){const z=Math.min(1,384/Math.max(m.width,m.height)),x=document.createElement('canvas');x.width=Math.round(m.width*z);x.height=Math.round(m.height*z);x.getContext('2d').drawImage(m,0,0,x.width,x.height);c.img=x.toDataURL('image/jpeg',.7)}}cast.push(c)}
+return wrapUp({app:'zero-draw',topic:st.d.topic,kind:st.kind,brush:st.brush||'',cast,scenes:l.map(q=>({k:q.k,sec:q.sec,say:q.say,screen:q.screen,art:q.art,want:wish(q)}))})}
+$('handgo').onclick=async()=>{say('handmsg','กำลังเตรียมงาน…');const ok=await copyOut(parcel||await job(handed()),$('handbox'));if(!ok){say('handmsg','คัดลอกเองไม่ได้ กดค้างที่ข้อความในช่องแล้วเลือกคัดลอก จากนั้นเปิดหน้า Claude');return}say('handmsg','คัดลอกงานแล้ว วาดเสร็จแล้วกลับมาหน้านี้');window.open(CLAUDE,'_blank','noopener')};
+$('handback').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{}if(/ZC1:/.test(t))take(t);else{$('handbox').hidden=false;$('handbox').value='';$('handbox').focus();say('handmsg','แตะช่องนี้ค้างไว้แล้วเลือกวาง')}};
+$('handbox').oninput=()=>{const t=$('handbox').value;if(/ZC1:[\s\S]*:END/.test(t))take(t)};
+$('handoff').onclick=()=>{st.hand=null;keep();handUI()};
+$('handkit').onclick=async()=>{if(busy||drawing)return;const l=handed(),next=st.hand?.next;st.hand=null;keep();handUI();await stageAll(l,'picmsg');if(next)auto(true)};
+$('handskip').onclick=()=>{st.hand=null;keep();handUI();auto(true,true)};
+async function take(t){$('handbox').value='';if(reading)return;reading=true;const o=await unwrap(t);reading=false;if(o?.app==='zero-draw'){say('handmsg','นี่ยังเป็นงานที่ส่งไป ให้กดคัดลอกรูปกลับในหน้า Claude ก่อน');return}if(o?.app!=='zero-drawn'||!Array.isArray(o.pics)){say('handmsg','ข้อความนี้ไม่ใช่รูปจากหน้า Claude ลองคัดลอกใหม่');return}
+if(busy||drawing)return;lock(true);say('handmsg','กำลังรับรูป…');let n=0;for(const p of o.pics){const q=st.scenes.find(q=>q.k&&q.k===p?.k);if(!q||typeof p.svg!=='string')continue;try{await setPic(q,await moving(p.svg),true);n++}catch{}}
+cleanCast(o.cast).forEach((r,i)=>{const c=st.cast[i];if(c&&r.svg&&!c.svg){c.svg=r.svg;c.id=r.id||c.id;if(!c.look?.trim()){c.look=r.look;c.auto=true}}});castUI();lock(false);
+if(!n){say('handmsg','รูปชุดนี้ไม่ตรงกับฉากในหน้านี้ อาจเป็นของคลิปอื่น');return}
+const rest=handed().filter(q=>!o.pics.some(p=>p?.k===q.k)),next=st.hand?.next;if(rest.length){showHand(rest,next);say('handmsg',`ได้รูปมา ${n} ฉาก ยังขาดอีก ${rest.length} ฉาก`);return}
+st.hand=null;keep();handUI();say('picmsg',`ได้รูปจาก Claude ${n} ฉากแล้ว`);say('automsg',`ได้รูปจาก Claude ${n} ฉากแล้ว`);if(next)auto(true)}
+/* the other end, on the page inside Claude */
+function jobUI(){$('jobback').hidden=!!out||!st.scenes.some(q=>q.k&&imgs.get(q.pic)?.text)}
+$('jobbox').oninput=async()=>{const t=$('jobbox').value;if(!/ZC1:[\s\S]*:END/.test(t))return;$('jobbox').value='';if(busy||drawing||reading)return;reading=true;const o=await unwrap(t);reading=false;const l=o?.app==='zero-draw'?cleanScenes(o.scenes):[];if(!l.length){say('jobmsg',o?.app==='zero-drawn'?'นี่คือรูปที่วาดเสร็จแล้ว ให้นำกลับไปวางที่เว็บ':'ข้อความนี้ไม่ใช่งานจากเว็บ กลับไปกดคัดลอกงานอีกครั้ง');return}
+if(!sample){say('jobmsg',none);return}
+keep();push();st.day=null;st.kind=Object.hasOwn(KINDS,o.kind)?o.kind:st.kind;st.d={...st.d,topic:worded(o.topic)};st.brush=worded(o.brush).slice(0,1200);st.scenes=l;st.cast=cleanCast(o.cast);
+for(const[i,r]of st.cast.entries()){const u=o.cast[i]?.img;if(!/^data:image\/jpeg;base64,/.test(u))continue;try{const b=new Blob([Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),c=>c.charCodeAt(0))],{type:'image/jpeg'});r.pic=Date.now().toString(36)+newKey();imgs.set(r.pic,await createImageBitmap(b));await idb('readwrite',o=>o.put(b,r.pic)).catch(()=>{})}catch{}}
+st.byKit=false;$('artist').value='claude';done('เปิดงานจากเว็บแล้ว');abort=new AbortController();halt=false;const r=await aiPics(st.scenes.filter(q=>!q.pic),false,'jobmsg');jobUI();if(r.n)say('jobmsg',`วาดได้ ${r.n} จาก ${l.length} ฉาก ${r.bad?err(r.bad)+' ':''}กดคัดลอกรูปกลับ แล้วไปวางที่เว็บ`)};
+$('jobback').onclick=async()=>{const pics=st.scenes.filter(q=>q.k&&imgs.get(q.pic)?.text).map(q=>({k:q.k,svg:imgs.get(q.pic).text}));const ok=await copyOut(await wrapUp({app:'zero-drawn',pics,cast:st.cast.map(({id,role,kit,kind,name,look,all,svg})=>({id,role,kit,kind,name,look,all,svg}))}),$('jobbox'));say('jobmsg',ok?`คัดลอกรูป ${pics.length} ฉากแล้ว กลับไปที่เว็บแล้วกด “วางรูป”`:'คัดลอกเองไม่ได้ กดค้างที่ข้อความในช่องแล้วเลือกคัดลอกทั้งหมด')};
 $('allpics').onclick=()=>aiPics(st.scenes.filter(q=>!q.pic));
 $('write').onclick=write;
 $('all').onclick=async()=>{abort=new AbortController();lock(true);$('stop').hidden=false;let n=0,bad='';for(let i=0;i<st.plan.length;i++){const p=st.plan[i];if(p.done){n++;continue}say('planmsg',`กำลังเขียนวันที่ ${i+1} จาก ${st.plan.length}`);try{p.done=await ask(p.kind,{topic:p.topic},abort.signal);n++;days();lock(true);keep()}catch(e){bad=abort.signal.aborted?'หยุดแล้ว':err(e);break}}$('stop').hidden=true;lock(false);say('planmsg',bad?`${bad} เขียนเสร็จ ${n} วัน กดอีกครั้งเพื่อทำต่อ`:'เขียนครบ 7 วันแล้ว กดเปิดเพื่อดูแต่ละวัน')};
@@ -822,6 +1395,34 @@ $('caption').oninput=e=>{st.caption=e.target.value;check();keep()};
 $('add').onclick=()=>{push();st.scenes.push(s(5,'','ข้อความใหม่','plate'));fill();keep()};
 const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>say('copymsg',m),()=>say('copymsg','คัดลอกไม่ได้ กดค้างที่ข้อความเพื่อคัดลอกเอง'));
 $('copy').onclick=()=>copy(st.caption,'คัดลอกแคปชันแล้ว');$('copysay').onclick=()=>copy(st.scenes.map(q=>q.say).join('\n'),'คัดลอกบทพูดแล้ว');
+/* The people of a finished drawing can be rebuilt or change what they do on the device, without the AI. */
+const textOf=q=>imgs.get(q.pic)?.text||'',unbuilt=q=>/data-move="(blink|talk)"/.test(textOf(q))&&!/data-who=/.test(textOf(q)),options=(o,on)=>Object.entries(o).map(([k,n])=>`<option value="${k}" ${k===on?'selected':''}>${n}</option>`).join('');
+const kitMade=q=>/data-kit="1"/.test(textOf(q)),rootOf=(q,n)=>new RegExp(`<svg[^>]*\\sdata-${n}="([a-z]+)"`).exec(textOf(q))?.[1]||'';
+const SPOT={160:'ซ้าย',360:'กลาง',560:'ขวา'},spot=x=>x<270?160:x>450?560:360,labels=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v[0]]));
+/** What can be changed in a scene on the device: who is there and what they do, the place, and a little extra. */
+const poseBox=q=>{const t=textOf(q),l=Body.list(t),old=q.pic&&!t,team=Object.fromEntries(crew().map(r=>[r.id,r.name||'ตัวละคร']));if(old)return'';return`<details class="stage" data-st ${opened.has(q.id)?'open':''}><summary>จัดตัวละครและฉาก ไม่ใช้โควตา</summary>${q.pic?'':'<button class="s hot" data-a="stage">สร้างภาพจากชุดตัวละคร</button>'}${l.map((w,i)=>`<div class="one"><div class="pair"><label>คนที่ ${i+1}<select id="ca-${q.id}-${i}" data-ed="${i}" data-k="cast">${team[w.cast]?'':'<option value="">ตามรูปเดิม</option>'}${options(team,w.cast)}</select></label><label>ท่า<select id="po-${q.id}-${i}" data-ed="${i}" data-k="pose">${options(Body.POSES,w.pose)}</select></label><label>ถือ<select id="ho-${q.id}-${i}" data-ed="${i}" data-k="hold" ${/^(cheer|wave|point|ride)$/.test(w.pose)?'disabled':''}>${options(Body.HOLDS,w.hold)}</select></label>${st.cast.find(r=>r.id===w.cast)?.kit?`<label>สีหน้า<select id="mo-${q.id}-${i}" data-ed="${i}" data-k="mood">${options(Kit.MOODS,w.mood||'')}</select></label>`:''}<label>ตำแหน่ง<select id="xx-${q.id}-${i}" data-ed="${i}" data-k="x">${options(SPOT,String(spot(w.x)))}</select></label></div><button class="s" data-ed="${i}" data-k="out">เอาคนนี้ออก</button></div>`).join('')}${q.pic?`<div class="pair one">${l.length<3&&!unbuilt(q)?`<label>เพิ่มคน<select id="ad-${q.id}" data-k="add"><option value="">เลือกตัวละคร</option>${options(team,'')}${options(Object.fromEntries(Object.entries(labels(Kit.PEOPLE)).filter(([k])=>st.cast.length<6&&!st.cast.some(r=>r.role===k)).map(([k,v])=>['new-'+k,'ใหม่: '+v])),'')}</select></label>`:''}<label>ฉากหลัง<select id="pl-${q.id}" data-k="place"><option value="">ตามรูปเดิม</option>${options(labels(Kit.PLACES),rootOf(q,'place'))}</select></label><label>ของประกอบ<select id="fx2-${q.id}" data-k="extra">${options(labels(Kit.EXTRAS),rootOf(q,'extra')||'none')}</select></label></div>`:''}</details>`};
+const opened=new Set();
+function wirePose(e,q){const d=e.querySelector('[data-st]');if(!d)return;d.ontoggle=()=>d.open?opened.add(q.id):opened.delete(q.id);
+d.querySelectorAll('[data-ed]').forEach(x=>{const i=+x.dataset.ed,k=x.dataset.k;x[k==='out'?'onclick':'onchange']=()=>{if(k==='cast'&&!x.value)return;repose(q,{pose:k==='out'?{i,out:true}:{i,[k]:k==='x'?+x.value:x.value}})}});
+d.querySelectorAll('select:not([data-ed])').forEach(x=>x.onchange=()=>{const v=x.value,k=x.dataset.k;if(k==='add'){if(!v)return;const r=v.startsWith('new-')?hire(v.slice(4),false):st.cast.find(r=>r.id===v);if(!r)return;castUI();const l=Body.list(textOf(q)).map(w=>spot(w.x)),free=[360,160,560].find(x=>!l.includes(x))||560;repose(q,{add:[{cast:r.id,x:free,pose:'stand'}]})}else if(k==='place'){if(v)repose(q,{place:Kit.PLACES[v][1](),marks:{place:v}})}else repose(q,{place:{extra:Kit.EXTRAS[v][1]},marks:{extra:v}})})}
+/* A whole scene from the parts in the app: the words decide who is there, where, and what they do. */
+const ROLES=[['muslim',/ฮิญาบ|มุสลิม/],['granny',/(?<!ข)ยาย|คุณย่า/],['kid',/เด็ก(?!นักศึกษา)/],['aunt',/ป้า(?!ย)|แม่ค้าวัย/],['uncle',/ลุง/],['girl',/แม่ค้า|เจ้าของร้านหญิง|เจ้าของร้านสาว/],['riderF',/ไรเดอร์(สาว|หญิง)/],['rider',/ไรเดอร์|คนส่งอาหาร|ขี่มอ/],['student',/นักศึกษา|นักเรียน/],['office',/ลูกค้า|พนักงาน|คนสั่ง/],['owner',/เจ้าของร้าน|พ่อค้า|คนขาย|พ่อครัว|เชฟ|ร้านค้า/]];
+function company(text,pose){const found=[];for(const r of crew()){const at=r.name?.trim()?text.indexOf(r.name.trim()):-1;if(at>=0)found.push([at,r])}
+for(const[k,re]of ROLES){const m=re.exec(text);if(!m||found.some(f=>f[1].role===k||Math.abs(f[0]-m.index)<3)||k==='rider'&&/ไรเดอร์(สาว|หญิง)/.test(text)||k==='girl'&&/แม่ค้าวัย/.test(text))continue;const mine=crew().find(r=>r.role===k);found.push([m.index,mine||k])}
+let l=found.sort((a,b)=>a[0]-b[0]).map(f=>f[1]);const role=x=>typeof x==='string'?x:x.role||'',first=x=>pose==='ride'?/^rider/.test(role(x)):pose==='cook'?!/^(rider|student|office|kid)/.test(role(x)):pose==='phone'?/^(student|office|kid)/.test(role(x)):false;
+l.sort((a,b)=>first(b)-first(a));for(const r of crew())if(r.all&&!l.includes(r))l.push(r);if(!l.length)l=[crew()[0]||(pose==='ride'?'rider':'aunt')];if(pose==='ride')l=l.slice(0,1);
+return l.slice(0,2).map(x=>typeof x!=='string'?x:st.cast.length<6?hire(x,false):crew()[0]||hire(x,false))}
+async function stage(q){const i=st.scenes.indexOf(q),want=wish(q),text=`${want} ${q.say||''} ${q.screen||''}`,g=Body.guess(want),plainly=!/ยืน/.test(want.split('ให้เข้ากับบทพูด')[0]),mood=Kit.guessMood(want),who=company((q.want?.trim()?'':`${q.say||''} ${q.screen||''} `)+want.split('ให้เข้ากับบทพูด')[0],g.pose);
+if(g.pose==='ride'&&!/^rider/.test(who[0].role||'')&&!who[0].kit)g.pose='stand';if(g.pose==='stand'&&plainly)g.pose=['wave','stand','point'][i%3];const place=g.pose==='ride'?'road':Kit.guessPlace(want),extra=Kit.guessExtra(text);
+const v=safeSVG(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><g data-layer="back"></g></svg>`);Body.make(v,{look,add:who.map((r,n)=>({cast:r.id,mood,x:who.length>1?[200,520][n]:360,pose:n?(g.pose==='give'?'cheer':g.pose==='wave'?'wave':'stand'):g.pose,hold:n?'none':g.hold})),place:{...Kit.PLACES[place][1](),extra:Kit.EXTRAS[extra][1]}});
+for(const[k,x]of[['kit','1'],['place',place],['extra',extra]])v.setAttribute('data-'+k,x);await setPic(q,await moving(new XMLSerializer().serializeToString(v)),false)}
+async function stageAll(list,where){if(!list.length){say(where,'ทุกฉากมีรูปแล้ว');return{n:0}}lock(true);const n0=past.length;let n=0,bad=null;for(const q of list)try{say(where,`กำลังทำฉาก ${n+1} จาก ${list.length}`);await stage(q);n++}catch(e){bad={code:'bad'}}if(past.length>n0+1)past.splice(n0+1);castUI();lock(false);say(where,`ทำฉากจากชุดตัวละครแล้ว ${n} ฉาก ไม่ใช้โควตา เปลี่ยนคน ท่า และฉากหลังได้ในแต่ละฉาก`);return{n,bad}}
+$('kitall').onclick=()=>{if(!busy&&!drawing)stageAll(st.scenes.filter(q=>!q.pic),'picmsg')};
+const artist=()=>out?out.artist:st.byKit?'kit':'gemini';
+async function rebuild(q,how){const v=safeSVG(textOf(q)),r=Body.make(v,{want:wish(q),look,...how});if(!r.n&&!how.pose?.out&&!how.place)return false;for(const k in how.marks||{})v.setAttribute('data-'+k,how.marks[k]);await setPic(q,await moving(new XMLSerializer().serializeToString(v)),q.ai);return true}
+async function repose(q,how){if(busy||drawing)return;lock(true);let m='เปลี่ยนแล้ว ไม่ใช้โควตา';try{if(!await rebuild(q,how))m='เปลี่ยนไม่ได้'}catch{m='เปลี่ยนไม่ได้'}lock(false);say('pm-'+q.id,m)}
+async function mend(list,where){if(busy||drawing)return;lock(true);const n0=past.length;let n=0;for(const q of list)try{if(await rebuild(q,{mend:true}))n++}catch{}if(past.length>n0+1)past.splice(n0+1);lock(false);say(where,n?`ต่อตัวละครให้ใหม่แล้ว${list.length>1?` ${n} ฉาก`:''} ไม่ใช้โควตา เปลี่ยนท่าและของที่ถือได้ในแต่ละฉาก ถ้าไม่ชอบกดย้อนกลับ`:'หาหน้าคนในรูปนี้ไม่เจอ ลองกดวาดใหม่')}
+$('mendall').onclick=()=>mend(st.scenes.filter(unbuilt),'picmsg');
 async function depth(q){if(busy||drawing)return;const im=imgs.get(q.pic);if(!im?.text)return;const behind=!/data-stack="behind"/.test(im.text);lock(true);try{await setPic(q,await moving(stack(im.text,behind)),true);say('picmsg','ย้ายแล้ว ถ้าตำแหน่งยังไม่สวย แก้พรอมต์แล้วกดวาดใหม่ หรือกดย้อนกลับ')}catch{say('picmsg','ย้ายไม่ได้ ลองกดวาดใหม่')}lock(false)}
 const wait=b=>{busy=b;['make','play','hear'].forEach(i=>$(i).disabled=b)};
 let rec1=null;
@@ -833,7 +1434,7 @@ async function play(){if(busy)return;if(playing){playing=0;quiet();names(0);stil
 $('play').onclick=$('hear').onclick=play;
 for(const f of['voice','rate','fixes'])$(f).oninput=e=>{st[f]=e.target.value;if(f==='voice')st.asked=undefined;still();keep()};
 for(const f of['tone','air']){$(f).oninput=e=>{st[f]=+e.target.value;toneSay();keep()};$(f).onchange=tryTone}
-$('mood').oninput=e=>{st.mood=e.target.value;st.asked=undefined;keep();say('vmsg','เปลี่ยนอารมณ์แล้ว กดฟังเสียงพากย์จะสร้างเสียงใหม่ ใช้โควตา 1 ครั้ง')};
+$('mood').oninput=e=>{st.mood=e.target.value;st.asked=undefined;keep();if(cloud())say('vmsg','เปลี่ยนอารมณ์แล้ว กดฟังเสียงพากย์จะสร้างเสียงใหม่ ใช้โควตา 1 ครั้ง');else tryTone()};
 const TYPES=['video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.4D401F','video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
 let halt=false;
 async function make(){if(busy)return false;const T=window.MediaRecorder&&cv.captureStream&&TYPES.find(t=>MediaRecorder.isTypeSupported(t));$('out').hidden=false;$('vbox').hidden=$('save').hidden=true;if(!T){say('outmsg','เบราว์เซอร์นี้สร้างวิดีโอไม่ได้ ลองเปิดใน Chrome');return false}
@@ -846,10 +1447,10 @@ rec.onstop=()=>{end();if(!parts.length){say('outmsg','บันทึกไม�
 rec1=()=>{parts.length=0;rec.ondataavailable=null;if(rec.state!=='inactive')rec.stop()};rec.start(500);run(()=>setTimeout(()=>rec.state!=='inactive'&&rec.stop(),150),p=>$('bar').value=p)}catch{playing=0;end();say('outmsg','บันทึกไม่สำเร็จ ลองอีกครั้ง');finish(false)}})}
 $('make').onclick=()=>make().catch(()=>{});
 /* ---------- the whole clip in one press ---------- */
-async function auto(rest){if(!sample){say('automsg',none);return}if(busy||drawing)return;actx??=new AudioContext();actx.resume();halt=false;abort=new AbortController();$('halt').hidden=false;$('more').hidden=true;const notes=[],step=(n,t)=>say('automsg',`ขั้น ${n} จาก 4: ${t}`);let left=true;
+async function auto(rest,skip){if(!sample&&!rest){say('automsg',none);return}if(busy||drawing)return;if(!rest){st.hand=null;handUI()}actx??=new AudioContext();actx.resume();halt=false;abort=new AbortController();$('halt').hidden=false;$('more').hidden=true;const notes=[],step=(n,t)=>say('automsg',`ขั้น ${n} จาก 4: ${t}`);let left=true;
 if(st.asked){st.voice=st.asked;st.asked=undefined;$('voice').value=st.voice}
-try{if(!rest){lock(true);try{await readyCast(t=>step(1,t))}catch(e){if(!halt)notes.push(`ออกแบบตัวละครไม่สำเร็จ (${err(e)})`)}lock(false);if(halt)return;step(1,`${AI} กำลังเขียนเรื่อง`);if(!await write()){say('automsg',halt?'หยุดแล้ว':$('msg').textContent);left=false;return}}
-if(halt)return;const need=st.scenes.filter(q=>!q.pic);if(need.length){step(2,'กำลังวาดรูป');const r=await aiPics(need,true);if(r.bad)notes.push(`วาดได้ ${r.n} จาก ${need.length} รูป (${err(r.bad)}) ฉากที่เหลือใช้ภาพประจำแอปไปก่อน`)}
+try{if(!rest){lock(true);try{if(artist()!=='kit')await readyCast(t=>step(1,t))}catch(e){if(!halt)notes.push(`ออกแบบตัวละครไม่สำเร็จ (${err(e)})`)}lock(false);if(halt)return;step(1,`${AI} กำลังเขียนเรื่อง`);if(!await write()){say('automsg',halt?'หยุดแล้ว':$('msg').textContent);left=false;return}}
+if(halt)return;const need=skip?[]:st.scenes.filter(q=>!q.pic);if(need.length){step(2,'กำลังวาดรูป');const r=await aiPics(need,true);if(r.hand){say('automsg',r.bad?`โควตาวาดรูปของ Gemini หมดแล้ว วาดได้ ${r.n} จาก ${need.length} รูป ให้ Claude วาดที่เหลือได้ตามขั้นตอนด้านล่าง`:'บทเสร็จแล้ว ให้ Claude วาดตามขั้นตอนด้านล่าง');return}if(r.bad)notes.push(`วาดได้ ${r.n} จาก ${need.length} รูป (${err(r.bad)}) ฉากที่เหลือใช้ภาพประจำแอปไปก่อน`)}
 if(halt)return;step(3,'กำลังพากย์เสียง');lock(true);
 let ok;const film=async()=>{const w=setInterval(()=>{if(busy&&/บันทึก/.test($('outmsg').textContent))step(4,$('outmsg').textContent)},400);try{return await make()}finally{clearInterval(w)}};
 try{ok=await film()}catch(e){if(halt)return;if(!cloud()||!window.Voice||['badkey','offline'].includes(e?.code)){say('automsg',$('outmsg').textContent);return}
@@ -863,8 +1464,8 @@ $('halt').onclick=()=>{halt=true;abort?.abort();playing=0;if(busy)rec1?.();say('
 $('save').onclick=async()=>{try{await downloads.save({filename:`clip-0percent-${st.kind}.${file.ext}`,data:file.blob});say('outmsg','ส่งไฟล์ให้เครื่องแล้ว')}catch(e){say('outmsg',e?.code==='declined'?'ยังไม่ได้บันทึก กดอีกครั้งได้':e?.code==='host_unavailable'?'แอปนี้บันทึกไฟล์ไม่ได้ เปิดหน้านี้ใน Chrome แล้วลองใหม่':'บันทึกไฟล์ไม่ได้ เปิดหน้านี้ในเบราว์เซอร์แล้วลองใหม่')}};
 /* ---------- moving the work, pictures included, to another copy of this page ---------- */
 const worded=x=>typeof x==='string'?x:'',near=(x,m)=>Math.max(-m,Math.min(m,Math.round(+x)||0));
-const cleanScenes=a=>(Array.isArray(a)?a:[]).filter(q=>q&&typeof q==='object').slice(0,40).map(q=>({...s(Math.min(30,Math.max(2,+q.sec||5)),worded(q.say),worded(q.screen),Object.hasOwn(ART,q.art)?q.art:'plate'),want:worded(q.want),base:worded(q.base),...(/^[a-z0-9]{6,30}$/.test(q.pic)?{pic:q.pic,ai:!!q.ai}:{}),...(/^[a-z0-9]{6,30}$/.test(q.rec)?{rec:q.rec,recFor:worded(q.recFor),fx:Object.hasOwn(Mine.EFFECTS,q.fx)?q.fx:'bright'}:{})}));
-const cleanCast=a=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').slice(0,3).map(r=>({kind:r.kind==='thing'?'thing':'who',name:worded(r.name).slice(0,40),look:worded(r.look).slice(0,400),auto:!!r.auto,all:r.all!==false,...(/^[a-z0-9]{6,30}$/.test(r.pic)?{pic:r.pic}:{}),...(/^<svg[\s\S]{20,60000}$/.test(r.svg)?{svg:r.svg}:{})}));
+const cleanScenes=a=>(Array.isArray(a)?a:[]).filter(q=>q&&typeof q==='object').slice(0,40).map(q=>({...(/^[a-z0-9]{1,12}$/.test(q.k)?{k:q.k}:{}),...s(Math.min(30,Math.max(2,+q.sec||5)),worded(q.say),worded(q.screen),Object.hasOwn(ART,q.art)?q.art:'plate'),want:worded(q.want),base:worded(q.base),...(/^[a-z0-9]{6,30}$/.test(q.pic)?{pic:q.pic,ai:!!q.ai}:{}),...(/^[a-z0-9]{6,30}$/.test(q.rec)?{rec:q.rec,recFor:worded(q.recFor),fx:Object.hasOwn(Mine.EFFECTS,q.fx)?q.fx:'bright'}:{})}));
+const cleanCast=a=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').slice(0,6).map(r=>({...(/^[a-z0-9]{1,12}$/.test(r.id)?{id:r.id}:{}),...(Object.hasOwn(Kit.PEOPLE,r.role)?{role:r.role}:{}),...(r.kit&&typeof r.kit==='object'?{kit:Kit.clean(r.kit)}:{}),kind:r.kind==='thing'?'thing':'who',name:worded(r.name).slice(0,40),look:worded(r.look).slice(0,400),auto:!!r.auto,all:r.all!==false,...(/^[a-z0-9]{6,30}$/.test(r.pic)?{pic:r.pic}:{}),...(/^<svg[\s\S]{20,60000}$/.test(r.svg)?{svg:r.svg}:{})}));
 const asURL=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)});
 $('pack').onclick=async()=>{if(!downloads){say('workmsg','หน้านี้บันทึกไฟล์ไม่ได้ อัปเดตแอป Claude แล้วลองใหม่');return}
 $('pack').disabled=true;say('workmsg','กำลังรวมงานและรูป…');try{keep();const pics={};let gone=0;for(const k of new Set([st.scenes,st.cast,...st.plan.map(p=>p.done?.scenes||[])].flat().map(q=>q.pic).filter(Boolean))){let b=null;try{b=await idb('readonly',o=>o.get(k))}catch{}if(!b&&imgs.get(k)?.text)b=new Blob([imgs.get(k).text],{type:'image/svg+xml'});if(!b&&imgs.has(k)){const m=imgs.get(k),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}if(b)pics[k]=await asURL(b);else gone++}
@@ -880,13 +1481,16 @@ if(!scn.length){say('workmsg','ไฟล์งานนี้ไม่มีฉ�
 let kept=true;const shown=()=>new Set([scn,...plan.map(p=>p.done?.scenes||[])].flat().map(q=>q.pic).filter(k=>imgs.has(k))).size;const cast=cleanCast(x.cast);for(const q of[scn,cast,...plan.map(p=>p.done?.scenes||[])].flat()){if(!q.pic||imgs.has(q.pic))continue;const u=o.pics?.[q.pic];if(!/^data:image\/(jpeg|png|webp|svg\+xml);base64,/.test(u))continue;try{const a=atob(u.slice(u.indexOf(',')+1)),b=new Blob([Uint8Array.from(a,c=>c.charCodeAt(0))],{type:u.slice(5,u.indexOf(';'))});imgs.set(q.pic,await openPic(b));try{await idb('readwrite',o=>o.put(b,q.pic))}catch{kept=false}}catch{}}
 for(const q of[scn,...plan.map(p=>p.done?.scenes||[])].flat()){if(!q.rec||recs.has(q.rec))continue;const u=String(o.voices?.[q.rec]||''),j=u.indexOf(';base64,');if(j<0)continue;try{const b=Uint8Array.from(atob(u.slice(j+8)),c=>c.charCodeAt(0)),v=new Int16Array(b.buffer,0,b.length>>1);recs.set(q.rec,Float32Array.from(v,n=>n/32767));await idb('readwrite',o=>o.put(v,'me:'+q.rec)).catch(()=>{kept=false})}catch{}}
 keep();past.push(JSON.stringify(st));if(past.length>20)past.shift();
-st={...st,asked:undefined,kind:x.kind,d:{...st.d,...Object.fromEntries(FIELDS.map(k=>[k,worded(x.d[k])])),joined:!!x.d.joined},scenes:scn,caption:worded(x.caption),subs:!!x.subs,voice:worded(x.voice),rate:['0.9','1','1.12'].includes(x.rate)?x.rate:'1',fixes:worded(x.fixes),mood:out?.MOODS[x.mood]?x.mood:'',tone:near(x.tone,5),air:near(x.air,2),cast,brush:worded(x.brush).slice(0,1200),plan,day:plan[x.day]?.done?x.day:null};fitVoice();
+st={...st,asked:undefined,kind:x.kind,d:{...st.d,...Object.fromEntries(FIELDS.map(k=>[k,worded(x.d[k])])),joined:!!x.d.joined},scenes:scn,caption:worded(x.caption),subs:!!x.subs,voice:worded(x.voice),rate:['0.9','1','1.12'].includes(x.rate)?x.rate:'1',fixes:worded(x.fixes),mood:Object.hasOwn(MOOD,x.mood)?x.mood:'',tone:near(x.tone,5),air:near(x.air,2),cast,brush:worded(x.brush).slice(0,1200),hand:null,plan,day:plan[x.day]?.done?x.day:null};fitVoice();
 done('เปิดไฟล์งานแล้ว กดย้อนกลับได้ถ้าอยากได้งานเดิมคืน');say('workmsg',`เปิดงานแล้ว ได้รูป ${shown()} รูป${kept?'':' แต่เก็บรูปและเสียงไว้เปิดครั้งหน้าไม่ได้'}`)};
 /* ---------- start ---------- */
 function start(x){let o=x?.st;if(!valid(o))try{o=JSON.parse(localStorage.getItem(key))}catch{}const had=valid(o);if(had)st={...st,...o};fitVoice(had);fill();lock(false);setTimeout(tidy,3000);document.fonts.load('700 40px Kanit','กA').then(still,()=>{});document.fonts.ready.then(still)}
 /** Each version has its own voices: keep the same kind of voice when the work moves between them. */
 function fitVoice(keepSpare){const v=st.voice,her=HERS.includes(v);if(v==='none'||keepSpare&&window.Voice?.voices.includes(v))return;if(out){if(!Object.hasOwn(out.VOICES,v))st.voice=her?'g:Sulafat':'g:Achird'}else if(!['female','male','low'].includes(v))st.voice=v.startsWith('g:')&&!her?'male':'female'}
-if(out){$('gbox').hidden=$('lookbox').hidden=false;out.hooks.wait=s=>{for(const i of['automsg','picmsg','msg'])if(drawing)say(i,`Google ให้ใช้ได้จำกัดต่อนาที รอ ${s} วินาทีแล้วจะทำต่อเอง`)};$('look').value=out.look;$('look').onchange=e=>{out.look=e.target.value};if(!window.Voice)$('voice').querySelectorAll('option:not([value=none])').forEach(x=>x.remove());else $('voice').querySelectorAll('option:not([value=none])').forEach(x=>{if(!Voice.voices.includes(x.value))x.remove();x.textContent='เสียงสำรอง ไม่จำกัด '+x.textContent});$('moodbox').hidden=false;$('mood').append(...Object.entries(out.MOODS).map(([v,n])=>new Option(n[0],v)));$('voice').prepend(...Object.entries(out.VOICES).map(([v,n])=>new Option(n,v)));$('write').textContent='ให้ Gemini เขียนบทและแคปชัน';$('replan').textContent='ให้ Gemini คิดหัวข้อใหม่';
+$('mood').append(...Object.entries(MOOD).map(([v,n])=>new Option(n[0],v)));$('fine').onchange=e=>{st.fine=e.target.value==='1';keep()};if(!out)$('finebox').hidden=$('inbox').hidden=false;
+const KITSAYS='กดทำคลิปหรือวาดทุกฉาก แอปจะจัดตัวละครและฉากหลังให้จากคำบรรยาย ไม่ใช้โควตา';
+if(!out){$('artist').querySelector('[value=gemini]').remove();$('artist').querySelector('[value=claude]').textContent='Claude วาดในหน้านี้';$('artist').value=st.byKit?'kit':'claude';$('artist').onchange=e=>{st.byKit=e.target.value==='kit';keep();say('brushmsg',st.byKit?KITSAYS:'')}}
+if(out){$('gbox').hidden=$('lookbox').hidden=false;out.hooks.wait=s=>{for(const i of['automsg','picmsg','msg'])if(drawing)say(i,`Google ให้ใช้ได้จำกัดต่อนาที รอ ${s} วินาทีแล้วจะทำต่อเอง`)};$('artist').value=out.artist;$('artist').onchange=e=>{out.artist=e.target.value;say('brushmsg',out.artist==='kit'?KITSAYS:out.artist==='claude'?'กดวาดเมื่อไร แอปจะพาส่งงานไปให้ Claude วาด แล้วรับรูปกลับมาที่นี่ เสียงยังใช้ Gemini เหมือนเดิม':'Gemini จะวาดในหน้านี้')};$('look').value=out.look;$('look').onchange=e=>{out.look=e.target.value};if(!window.Voice)$('voice').querySelectorAll('option:not([value=none])').forEach(x=>x.remove());else $('voice').querySelectorAll('option:not([value=none])').forEach(x=>{if(!Voice.voices.includes(x.value))x.remove();x.textContent='เสียงสำรอง ไม่จำกัด '+x.textContent});$('voice').prepend(...Object.entries(out.VOICES).map(([v,n])=>new Option(n,v)));$('write').textContent='ให้ Gemini เขียนบทและแคปชัน';$('replan').textContent='ให้ Gemini คิดหัวข้อใหม่';
 const keyed=m=>{sample=out.key?out.sample:null;$('gmsg').textContent=m;$('vmsg').textContent=out.key?`เสียงจาก Gemini มีโควตาฟรีราว 10 ครั้งต่อวัน วันนี้ใช้ไป ${out.used()} ครั้ง แก้บทให้เสร็จก่อนค่อยกดฟัง`:'ใส่ Gemini API key ก่อน จึงจะมีเสียงพากย์';lock(false)};
 $('gsave').onclick=()=>{const v=$('gkey').value.trim();if(!v){keyed('วางคีย์ในช่องก่อน');return}out.setKey(v);$('gkey').value='';keyed('บันทึกในเครื่องนี้แล้ว')};$('gdel').onclick=()=>{out.setKey('');keyed('ลบคีย์แล้ว')};
 downloads=out.downloads;keyed(out.key?'มีคีย์ในเครื่องนี้แล้ว':'เขียนบท วาดรูป และพากย์เสียงด้วยโควตาฟรีได้ คีย์เก็บในเครื่องนี้และส่งให้ Google เท่านั้น')}
