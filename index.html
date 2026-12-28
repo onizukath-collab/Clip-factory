@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:light dark;--sun:#ffc72e;--navy:#14264a;--red:#d8321f;--bg:light-dark(#fff,#0f1a33);--ink:light-dark(#14264a,#f4f1e6);--soft:light-dark(#fff3cd,#1b2b52);--line:light-dark(#14264a40,#f4f1e640)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.who{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}.who canvas{width:96px;height:96px;border-radius:12px;background:#fff3cd;display:block;margin-bottom:8px}input[type=range]{padding:0;border:0;min-height:44px;accent-color:var(--red)}
 .me{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}.me .row{margin:6px 0}.me .hint{margin:4px 0;font-size:15px}.me .msg{margin:4px 0 0}.me progress{width:100%}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Kanit,"Noto Sans Thai",Thonburi,sans-serif;overflow-x:clip}
@@ -49,11 +50,15 @@ summary{cursor:pointer;min-height:44px;padding-top:8px;font-weight:500}
 <label>หัวข้อ หรือวางเนื้อหาทั้งเรื่องก็ได้<textarea id="topic" rows="4"></textarea></label>
 <div id="shopbox"><div class="two"><label>ชื่อร้าน<input id="shop"></label><label>เมนูเด็ด<input id="menu"></label><label>ราคา (บาท)<input id="price" inputmode="numeric"></label><label>พิกัด<input id="place"></label></div>
 <label class="chk"><input type="checkbox" id="joined">ร้านนี้ตกลงเข้าร่วมกับ 0% แล้ว</label></div>
+<h2 style="margin-top:14px">ตัวละครประจำเรื่อง</h2><p>ใส่รูปหน้าตัวละครหรือของที่อยากให้มี AI จะวาดเป็นการ์ตูนหน้าเดิมให้ทุกฉาก</p>
+<div id="cast"></div><div class="row"><button id="addwho">เพิ่มตัวละคร</button><button id="addwhat">เพิ่มสิ่งของ</button><button class="go" id="recast" hidden>วาดทุกฉากใหม่ด้วยตัวละครนี้</button></div><p class="msg" id="castmsg" role="status"></p>
 <div class="row"><button class="hot" id="auto">ทำคลิปแอนิเมชันอัตโนมัติ</button><button class="go" id="more" hidden>ทำต่อจากที่ค้าง</button><button id="halt" hidden>หยุด</button></div><p class="msg" id="automsg" role="status">กดครั้งเดียว ได้บท รูปการ์ตูนที่ขยับได้ เสียงพากย์ และวิดีโอ</p>
 <div class="row"><button id="write">ให้ Claude เขียนบทและแคปชัน</button><button id="sample">ใช้บทตัวอย่าง</button><button id="undo" disabled>ย้อนกลับ</button></div>
 <p class="msg" id="msg" role="status"></p>
 <h2 style="margin-top:14px">เสียงพากย์</h2>
 <div class="two"><label>เสียง<select id="voice"><option value="female">ผู้หญิง</option><option value="male">ผู้ชาย</option><option value="low">ผู้หญิง เสียงทุ้ม</option><option value="none">ไม่ใช้เสียงพากย์</option></select></label><label>ความเร็ว<select id="rate"><option value="0.9">ช้า</option><option value="1">ปกติ</option><option value="1.12">เร็ว</option></select></label></div>
+<label id="moodbox" hidden>อารมณ์การพูด<select id="mood"><option value="">เป็นกันเอง</option></select></label>
+<div class="two"><label>ความสูงเสียง: <span id="tonesay"></span><input type="range" id="tone" min="-5" max="5" step="1"></label><label>เนื้อเสียง: <span id="airsay"></span><input type="range" id="air" min="-2" max="2" step="1"></label></div>
 <details><summary>แก้คำที่อ่านผิด</summary><label>ใส่บรรทัดละคำ เช่น GP=จีพี<textarea id="fixes" rows="3"></textarea></label></details>
 <div class="row"><button id="hear">ฟังเสียงพากย์</button><button class="go" id="spare" hidden>ใช้เสียงสำรองกับคลิปนี้</button></div><p class="msg" id="vmsg" role="status">เสียงสร้างในเครื่องคุณ โหลดครั้งแรกราว 28 MB สำหรับเสียงผู้หญิง หรือ 50 MB สำหรับเสียงผู้ชาย</p></div>
 <div><div class="phone"><canvas id="cv" width="720" height="1280" aria-label="ตัวอย่างคลิป"></canvas></div>
@@ -61,7 +66,7 @@ summary{cursor:pointer;min-height:44px;padding-top:8px;font-weight:500}
 <div id="out" hidden style="margin-top:14px"><progress id="bar" max="1" value="0"></progress><p id="outmsg" role="status"></p><div class="phone" id="vbox" hidden><video id="vid" controls playsinline></video></div><div class="row" style="justify-content:center;margin-top:12px"><button class="go" id="save" hidden>บันทึกวิดีโอ</button></div></div>
 </div></div></section>
 <section class="band"><div class="in"><h2>ฉากในคลิป</h2><p>แก้ข้อความและใส่รูปได้ทุกฉาก รวม <span id="total"></span> วินาที รูปเก็บไว้ในเครื่องนี้เท่านั้น</p>
-<p>อยากพากย์เอง กดปุ่มอัดเสียงในฉากนั้น แล้วเลือกให้เป็นเสียงการ์ตูนได้ ฉากที่ไม่ได้อัดจะใช้เสียงจาก AI</p><div id="scenes"></div>
+<p>อยากพากย์เอง กดปุ่มอัดเสียงในฉากนั้น แล้วเลือกให้เป็นเสียงผู้หญิงหรือเสียงการ์ตูนได้ ฉากที่ไม่ได้อัดจะใช้เสียงจาก AI</p><div id="scenes"></div>
 <label id="lookbox" hidden style="max-width:420px;margin-bottom:14px">แบบรูปจาก AI<select id="look"><option value="draw">การ์ตูนขยับได้ ใช้โควตาฟรี</option><option value="photo">เหมือนรูปถ่าย ราว 1.1 บาทต่อรูป</option></select></label>
 <div class="row"><button id="add">เพิ่มฉาก</button><button id="allpics">ให้ AI สร้างรูปทุกฉากที่ยังไม่มีรูป</button></div><p class="msg" id="picmsg" role="status"></p>
 <h3>ย้ายงานพร้อมรูป</h3><p>บท แคปชัน แผน 7 วัน และรูปทุกฉาก เก็บเป็นไฟล์เดียว แล้วเปิดต่อในเครื่องหรือหน้าอื่นได้</p><div class="row"><button class="go" id="pack">เก็บงานเป็นไฟล์</button><button id="unpack">เปิดไฟล์งาน</button><input type="file" id="work" aria-label="ไฟล์งาน" hidden></div><p class="msg" id="workmsg" role="status"></p>
@@ -249,7 +254,10 @@ window.Outside = (() => {
   const WRITERS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'], ARTISTS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
   const MODEL = { voice: 'gemini-3.8-flash-tts', image: 'gemini-nano-banana-2.1' };
   let key = ''; try { key = localStorage.getItem(SLOT) || ''; } catch {}
-  const VOICES = { 'g:Achird': 'ผู้ชาย เป็นกันเอง', 'g:Puck': 'ผู้ชาย ร่าเริง', 'g:Charon': 'ผู้ชาย เล่าเรื่อง', 'g:Sulafat': 'ผู้หญิง อบอุ่น', 'g:Aoede': 'ผู้หญิง สบายๆ', 'g:Leda': 'ผู้หญิง สดใส' };
+  const VOICES = { 'g:Achird': 'ผู้ชาย เป็นกันเอง', 'g:Puck': 'ผู้ชาย ร่าเริง', 'g:Charon': 'ผู้ชาย เล่าเรื่อง', 'g:Sulafat': 'ผู้หญิง อบอุ่น', 'g:Aoede': 'ผู้หญิง สบายๆ', 'g:Leda': 'ผู้หญิง สดใส',
+    'g:Achernar': 'ผู้หญิง นุ่มเบา', 'g:Vindemiatrix': 'ผู้หญิง อ่อนโยน', 'g:Despina': 'ผู้หญิง นุ่มลื่น', 'g:Laomedeia': 'ผู้หญิง ร่าเริง', 'g:Kore': 'ผู้หญิง หนักแน่น', 'g:Gacrux': 'ผู้หญิง ผู้ใหญ่ใจดี' };
+  const MOODS = { sweet: ['นุ่มนวล อ่อนหวาน', 'พูดนุ่มนวล อ่อนหวาน เบาสบาย เหมือนปลอบใจเพื่อน มีรอยยิ้มในเสียง'], bright: ['สดใส ร่าเริง', 'สดใส ร่าเริง เสียงยิ้มกว้าง ขึ้นลงชัด เหมือนชวนเพื่อนไปเที่ยว'], thrill: ['ตื่นเต้น ลุ้น', 'ตื่นเต้น ลุ้น เน้นคำสำคัญ เหมือนเล่าเรื่องที่เพิ่งเจอมาหมาดๆ'],
+    tale: ['เล่านิทาน', 'เล่านิทานให้เด็กฟัง ขึ้นลงชัดเจน เปลี่ยนน้ำเสียงตามตัวละคร เว้นจังหวะให้ลุ้น'], calm: ['สุขุม น่าเชื่อถือ', 'สุขุม อบอุ่น น่าเชื่อถือ พูดชัด ไม่รีบ แต่ไม่เหมือนอ่านข่าว'] };
   function setKey(k) { key = k.trim(); try { key ? localStorage.setItem(SLOT, key) : localStorage.removeItem(SLOT); } catch {} }
   async function call(path, body, signal) {
     let r; try { r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal }); }
@@ -270,21 +278,22 @@ window.Outside = (() => {
   const either = async (a, b) => { try { return await a(); } catch (e) { if (e.status === 400 && e.code === 'failed' || e.status === 404) return b(); throw e; } };
 
   /** Tries each model; when all are busy only for this minute, waits once and tries again. */
-  async function text(models, prompt, generationConfig, signal, again = true) {
+  async function text(models, prompt, generationConfig, signal, again = true, pictures = []) {
     let first, soon = 0;
     for (const m of models) try {
-      const r = await call(`models/${m}:generateContent`, { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig }, signal);
+      const r = await call(`models/${m}:generateContent`, { contents: [{ role: 'user', parts: [{ text: prompt }, ...pictures] }], generationConfig }, signal);
       const said = (r.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
       if (said.trim()) return said;
       throw { code: 'empty' };
     } catch (e) { if (['badkey', 'aborted', 'offline'].includes(e.code)) throw e; if (e.code === 'minute') soon = Math.min(soon || 65, Math.ceil(e.wait || 60) + 1); if (!first || ['quota', 'day', 'minute', 'unpaid'].includes(e.code)) first = e.code === 'unpaid' ? { ...e, code: 'quota' } : e; }
-    if (soon && again) { hooks.wait(Math.min(65, soon)); await new Promise(ok => setTimeout(ok, Math.min(65, soon) * 1000)); return text(models, prompt, generationConfig, signal, false); }
+    if (soon && again) { hooks.wait(Math.min(65, soon)); await new Promise(ok => setTimeout(ok, Math.min(65, soon) * 1000)); return text(models, prompt, generationConfig, signal, false, pictures); }
     throw first;
   }
   const hooks = { wait() {} };
   const sample = { json: async (prompt, { signal } = {}) => JSON.parse(await text(WRITERS, prompt, { responseMimeType: 'application/json' }, signal)) };
   /** A drawing as SVG code, from the text models, because Google's picture models have no free allowance. */
-  const sketch = async (prompt, { signal } = {}) => ({ text: await text(ARTISTS, prompt, {}, signal) });
+  const sketch = async (prompt, { signal, images = [] } = {}) => ({ text: await text(ARTISTS, prompt, {}, signal, true, await Promise.all(images.map(inline))) });
+  const inline = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok({ inlineData: { mimeType: b.type, data: f.result.slice(f.result.indexOf(',') + 1) } }); f.onerror = () => no(f.error); f.readAsDataURL(b); });
 
   async function picture(prompt) {
     const r = await either(
@@ -302,9 +311,9 @@ window.Outside = (() => {
   function resets() { const [h, m] = pacific({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).split(':').map(Number), t = new Date(Date.now() + (1440 - h * 60 - m) * 60000); return (t.getDate() === new Date().getDate() ? '' : 'พรุ่งนี้ ') + t.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.'; }
 
   /** All lines in one go, so the voice flows from scene to scene. Returns one 24 kHz clip for each line. */
-  async function speak(lines, voice, speed, onWait = () => {}) {
+  async function speak(lines, voice, speed, onWait = () => {}, mood = '') {
     const name = voice.slice(2), pace = speed < 1 ? 'พูดช้า ชัดถ้อยชัดคำ' : speed > 1 ? 'พูดเร็ว กระฉับกระเฉง' : 'จังหวะพูดปกติ';
-    const style = `คนไทยคุยกับเพื่อนบ้านในคลิปสั้น เป็นกันเอง มีรอยยิ้มในเสียง ขึ้นลงเป็นธรรมชาติ ไม่เหมือนอ่านข่าว ${pace}`;
+    const style = `${MOODS[mood] ? `คนไทยพากย์คลิปสั้น ${MOODS[mood][1]} เป็นธรรมชาติ` : 'คนไทยคุยกับเพื่อนบ้านในคลิปสั้น เป็นกันเอง มีรอยยิ้มในเสียง ขึ้นลงเป็นธรรมชาติ ไม่เหมือนอ่านข่าว'} ${pace}`;
     const said = lines.map(l => l.trim()).filter(Boolean), text = said.join('\n<short pause>\n');
     // Google counts requests, and the free allowance is about ten a day: one press must be one request.
     const ways = [
@@ -340,13 +349,13 @@ window.Outside = (() => {
   }
   const downloads = { async save({ filename, data }) { const l = document.createElement('a'); l.href = URL.createObjectURL(data); l.download = filename; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); } };
   const LOOK = 'zero-clip-look';
-  return { hooks, VOICES, sample, sketch, picture, speak, split, used, resets, downloads, setKey, get key() { return key; },
+  return { hooks, VOICES, MOODS, sample, sketch, picture, speak, split, used, resets, downloads, setKey, get key() { return key; },
     get look() { try { return localStorage.getItem(LOOK) === 'photo' ? 'photo' : 'draw'; } catch { return 'draw'; } }, set look(v) { try { localStorage.setItem(LOOK, v); } catch {} } };
 })();
 </script>
 <script>
 /* The user's own voice: cleans a recording and changes its character. Runs on the device; nothing is sent anywhere.
-   window.Mine = { EFFECTS, open(blob) -> Float32Array at 24 kHz, render(audio, effect, speed) -> Float32Array at 24 kHz }
+   window.Mine = { EFFECTS, open(blob) -> Float32Array at 24 kHz, tone(audio, semitones, air), render(audio, effect, speed) -> Float32Array at 24 kHz }
 
    The change of character is pitch-synchronous overlap-add: the voice is cut into single pitch periods, which are
    put back closer together or further apart (pitch), each squeezed or stretched (size of the speaker). */
@@ -356,6 +365,10 @@ window.Mine = (() => {
   const EFFECTS = {
     bright: { name: 'เสียงเรา สดใสมีชีวิตชีวา', pitch: 1.05, size: 1.02, swing: 1.5, speed: 1.05 },
     clean: { name: 'เสียงเรา แค่ทำให้ชัด', pitch: 1, size: 1, swing: 1, speed: 1 },
+    // adapt: a voice that is already high keeps more of its own size.
+    fbright: { name: 'ผู้หญิง สดใส', group: 'her', to: 245, size: 1.19, swing: 1.5, speed: 1.05, air: .7, adapt: true },
+    fsmooth: { name: 'ผู้หญิง เรียบ นุ่ม', group: 'her', to: 198, size: 1.15, swing: .8, speed: .98, air: -.8, adapt: true },
+    ffriend: { name: 'ผู้หญิง เป็นกันเอง', group: 'her', to: 218, size: 1.165, swing: 1.2, speed: 1.01, air: -.2, adapt: true },
     kid: { name: 'การ์ตูนเด็กน้อย', to: 310, size: 1.24, swing: 1.45, speed: 1.05 },
     tiny: { name: 'กระรอกจิ๋ว', to: 430, size: 1.42, swing: 1.5, speed: 1.12 },
     hero: { name: 'พระเอกการ์ตูน', to: 150, size: .96, swing: 1.7, speed: 1.03 },
@@ -443,21 +456,25 @@ window.Mine = (() => {
       for (let i = Math.max(0, Math.floor(from)); i < Math.min(x.length, to); i++) { const s = low[i] * sign * (first ? 1 : 1 - .4 * Math.abs(i - t) / T); if (s > top) { top = s; best = i; } }
       if (prev && best <= prev.t) best = prev.t + Math.round(T); marks.push({ t: best, T, v: hz }); t = best + T;
     }
+    const big = e.adapt ? 1 + (e.size - 1) * Math.min(1, Math.max(.1, (aim - 1) / .55)) : e.size;
     const size = Math.ceil(x.length / speed) + RATE / 10, out = new Float32Array(size), sum = new Float32Array(size); let m = 0;
     for (let t = 0; t * speed < x.length && marks.length;) {
       const want = t * speed; while (m < marks.length - 1 && Math.abs(marks[m + 1].t - want) <= Math.abs(marks[m].t - want)) m++;
-      const g = marks[m], half = g.T / e.size, r = Math.ceil(half), c = Math.round(t);
-      for (let i = -r; i <= r; i++) { const o = c + i, p = g.t + i * e.size, q = Math.floor(p); if (o < 0 || o >= size || q < 0 || q + 1 >= x.length || Math.abs(i) > half) continue; const w = .5 + .5 * Math.cos(Math.PI * i / half); out[o] += w * (x[q] + (x[q + 1] - x[q]) * (p - q)); sum[o] += w; }
+      const g = marks[m], half = g.T / big, r = Math.ceil(half), c = Math.round(t);
+      for (let i = -r; i <= r; i++) { const o = c + i, p = g.t + i * big, q = Math.floor(p); if (o < 0 || o >= size || q < 0 || q + 1 >= x.length || Math.abs(i) > half) continue; const w = .5 + .5 * Math.cos(Math.PI * i / half); out[o] += w * (x[q] + (x[q + 1] - x[q]) * (p - q)); sum[o] += w; }
       t += g.v ? RATE / Math.min(700, Math.max(50, mid * aim * (g.v / mid) ** e.swing)) : 144;
     }
     for (let i = 0; i < size; i++) out[i] /= Math.max(sum[i], .55);
     return out.subarray(0, Math.ceil(x.length / speed));
   }
 
+  const shade = (y, air) => biquad(biquad(y, peak(5000, 4.5 * air, .6)), peak(260, -1.8 * air, .9));
+
   /** Evens out loud and soft words, and brings the voice forward. */
   function polish(x, e) {
     let y = biquad(biquad(x, peak(3200, 4, .9)), peak(300, -2, 1)), env = 0, top = 1e-6; const thr = rank(levels(y, 240), .7) * .8 + 1e-6, a = Math.exp(-1 / (RATE * .004)), r = Math.exp(-1 / (RATE * .12));
     for (let i = 0; i < y.length; i++) { const v = Math.abs(y[i]); env = v > env ? a * env + (1 - a) * v : r * env + (1 - r) * v; if (env > thr) y[i] *= (env / thr) ** -.55; }
+    if (e.air) y = shade(y, e.air);
     if (e.ring) { const z = y.slice(); for (let i = 0; i < y.length; i++) y[i] = z[i] * (.65 + .35 * Math.sin(2 * Math.PI * 55 * i / RATE)) + (z[i - 260] || 0) * .45; }
     for (const v of y) top = Math.max(top, Math.abs(v)); const g = .88 / top, fade = Math.min(240, y.length >> 1);
     for (let i = 0; i < y.length; i++) y[i] *= g * Math.min(1, i / fade, (y.length - 1 - i) / fade);
@@ -469,7 +486,15 @@ window.Mine = (() => {
     const pace = e.speed * speed, plain = e.size === 1 && e.swing === 1 && e.pitch === 1 && Math.abs(pace - 1) < .01;
     return polish(plain ? x : reshape(x, e, pace), e);
   }
-  return { RATE, EFFECTS, open, render, melody };
+  /** The tone of a finished voice: semi raises or lowers it in semitones; air makes it softer (below 0) or clearer. The length stays the same. */
+  function tone(x, semi, air) {
+    if (x.length < RATE / 8 || !semi && !air) return x;
+    const top = a => { let m = 1e-6; for (const v of a) m = Math.max(m, Math.abs(v)); return m; };
+    let y = semi ? reshape(x, { pitch: 2 ** (semi / 12), size: 2 ** (semi / 40), swing: 1 }, 1) : x;
+    if (air) y = shade(y, air);
+    const g = top(x) / top(y); return y.map(v => v * g);
+  }
+  return { RATE, EFFECTS, open, render, tone, melody };
 })();
 </script>
 <script>
@@ -489,7 +514,7 @@ ask:{topic:'ร้านตามสั่งในดวงใจแถวช�
 const PLAN=[['ask','ร้านตามสั่งในดวงใจแถวชลบุรี - บางแสน คือร้านไหน'],['tip','แพ็กก๋วยเตี๋ยวส่งยังไงไม่ให้เส้นอืด'],['tip','ขาย 100 บาท ถ้าโดนหัก GP 30% เหลือกี่บาท'],['rider','ส่ง 5 กม. ได้ 40 บาท คิดยังไง'],['tip','ถ่ายรูปอาหารด้วยมือถือให้น่ากิน ใช้แค่แสงหน้าต่าง'],['shopad','ชวนร้านเล็กเข้าร่วมกลุ่มแรก ไม่หัก GP'],['ask','เมนูไม่เกิน 50 บาทที่อิ่มที่สุดแถวบ้าน คืออะไร']];
 const clone=x=>JSON.parse(JSON.stringify(x));
 function reviewSample(d){const n=d.shop||'ชื่อร้าน',m=d.menu||'เมนูเด็ด',p=d.price?`ราคา ${d.price} บาท`:'ราคาสอบถามที่ร้าน',pl=d.place||AREA;return{scenes:[s(4,`แถว${pl} มีร้านนี้อยู่ ใครเคยกินบ้าง`,n,'plate'),s(6,`ร้าน ${n} เมนูที่อยากให้รู้จักคือ ${m}`,m,'plate'),s(5,p,p,'coins10'),s(5,`ร้านอยู่ที่ ${pl}`,pl,'road'),s(5,'ใครเคยกินแล้ว มาเล่าให้ฟังหน่อยครับ','เคยกินแล้วเป็นยังไง เล่าหน่อย','chat')],caption:`พาไปรู้จักร้าน ${n}\n\n🍽️ ${m}\n💰 ${p}\n📍 ${pl}\n\nใครเคยกินแล้ว มาเล่าให้ฟังหน่อยครับ\n${d.joined?'':'\n(โพสต์แนะนำร้าน ร้านนี้ยังไม่ได้อยู่ในระบบส่งของ 0%)\n'}\n${TAGS}`}}
-let st={kind:'shopad',d:{topic:SAMPLE.shopad.topic,shop:'',menu:'',price:'',place:'',joined:false},scenes:clone(SAMPLE.shopad.scenes),caption:SAMPLE.shopad.caption,subs:true,voice:'female',rate:'1',fixes:'',plan:PLAN.map(([kind,topic])=>({kind,topic}))};
+let st={kind:'shopad',d:{topic:SAMPLE.shopad.topic,shop:'',menu:'',price:'',place:'',joined:false},scenes:clone(SAMPLE.shopad.scenes),caption:SAMPLE.shopad.caption,subs:true,voice:'female',rate:'1',fixes:'',mood:'',tone:0,air:0,cast:[],plan:PLAN.map(([kind,topic])=>({kind,topic}))};
 let imgs=new Map(),uid=0,past=[],at=0,playing=0,busy=false,sample=null,downloads=null,file=null,abort=null;
 const FIELDS=['topic','shop','menu','price','place'];
 const key='zero-clip-v1';
@@ -500,8 +525,8 @@ let shelf=null;const idb=(mode,f)=>(shelf??=new Promise((ok,no)=>{const o=indexe
 async function setPic(q,im,ai){if(im.text)return putPic(q,im,ai,()=>new Blob([im.text],{type:'image/svg+xml'}));const k=Math.min(1,1920/im.height,1920/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return putPic(q,c,ai,()=>new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}
 async function putPic(q,im,ai,blob){push();q.pic=Date.now().toString(36)+Math.random().toString(36).slice(2,8);q.ai=ai;imgs.set(q.pic,im);at=Math.max(0,st.scenes.indexOf(q));scenes();check();keep();$('undo').disabled=false;try{const b=await blob();await idb('readwrite',o=>o.put(b,q.pic))}catch{say('picmsg','ใช้รูปนี้ได้ แต่เก็บไว้เปิดครั้งหน้าไม่ได้')}}
 const openPic=async b=>b.type==='image/svg+xml'?moving(await b.text()):createImageBitmap(b);
-async function getPics(){let n=0;for(const q of st.scenes)if(q.pic&&!imgs.has(q.pic))try{const b=await idb('readonly',o=>o.get(q.pic));if(b){imgs.set(q.pic,await openPic(b));n++}}catch{}if(n)still()}
-async function tidy(){try{const used=new Set([st.scenes,...st.plan.map(p=>p.done?.scenes||[])].flat().flatMap(q=>[q.pic,'me:'+q.rec]));for(const k of await idb('readonly',o=>o.getAllKeys()))if(!String(k).startsWith('voice:')&&!used.has(k))await idb('readwrite',o=>o.delete(k));const v=(await idb('readonly',o=>o.getAllKeys())).filter(k=>String(k).startsWith('voice:'));if(v.length>40){const a=[];for(const k of v)a.push([(await idb('readonly',o=>o.get(k))).t,k]);a.sort((x,y)=>x[0]-y[0]);for(const[,k]of a.slice(0,-40))await idb('readwrite',o=>o.delete(k))}}catch{}}
+async function getPics(){let n=0;for(const q of[...st.scenes,...st.cast])if(q.pic&&!imgs.has(q.pic))try{const b=await idb('readonly',o=>o.get(q.pic));if(b){imgs.set(q.pic,await openPic(b));n++}}catch{}if(n){still();castUI()}}
+async function tidy(){try{const used=new Set([st.scenes,st.cast,...st.plan.map(p=>p.done?.scenes||[])].flat().flatMap(q=>[q.pic,'me:'+q.rec]));for(const k of await idb('readonly',o=>o.getAllKeys()))if(!String(k).startsWith('voice:')&&!used.has(k))await idb('readwrite',o=>o.delete(k));const v=(await idb('readonly',o=>o.getAllKeys())).filter(k=>String(k).startsWith('voice:'));if(v.length>40){const a=[];for(const k of v)a.push([(await idb('readonly',o=>o.get(k))).t,k]);a.sort((x,y)=>x[0]-y[0]);for(const[,k]of a.slice(0,-40))await idb('readwrite',o=>o.delete(k))}}catch{}}
 /* ---------- cartoons: an SVG cut into layers, so that each <g data-move> can move by itself ---------- */
 const MOVE=['drive','walk','float','sway','wave','bounce','spin','pulse','pop','drop','steam','blink','talk','shake'];
 function safeSVG(text){text=String(text).replace(/<!--[\s\S]*?-->/g,'');const doc=new DOMParser().parseFromString(text,'image/svg+xml');let v=doc.documentElement;if(v.nodeName!=='svg'||doc.querySelector('parsererror'))v=new DOMParser().parseFromString(text,'text/html').querySelector('svg');if(!v)throw{code:'bad'};
@@ -558,6 +583,48 @@ else if(k==='fee'){[['2 กม.แรก',25],['กม.ที่ 3',5],['กม.
 else if(k==='chat'){const q=Math.min(1,p*4);c.scale(.8+.2*q,.8+.2*q);box(c,-250,-150,390,130,34,'#fff');box(c,-110,20,360,130,34,'#d8321f');for(const i of[0,1,2])disc(c,-130+i*66,-85+Math.sin(p*20+i)*7,15,'#14264a');c.fillStyle='#fff';c.font='700 46px Kanit, sans-serif';c.textAlign='center';c.fillText('ทักแชทเลย',70,100)}
 c.restore()}
 const cols=[['#ffc72e','#14264a'],['#14264a','#ffffff'],['#d8321f','#ffffff']];
+/* ---------- the cast: a face or a thing, designed once, whose own code goes into every scene ---------- */
+const inBox=r=>r.kind==='thing';
+/** A design as SVG in a 200 by 200 box, standing on the point (100,200). */
+async function stamp(text){const v=safeSVG(text),[vx,vy,vw,vh]=v.getAttribute('viewBox').split(/[\s,]+/).map(Number);const f=v.querySelector(':scope>rect');if(f&&['width','height'].every((k,i)=>f.getAttribute(k)==='100%'||+f.getAttribute(k)>=[vw,vh][i]*.95))f.remove();
+const b=crop(await raster(v));if(!b||!(vw>0&&vh>0))throw{code:'bad'};const k=Math.min(W/vw,H/vh),x=(b.x-(W-vw*k)/2)/k+vx,y=(b.y-(H-vh*k)/2)/k+vy,w=b.w/k,h=b.h/k,z=200/Math.max(w,h),id='r'+Math.random().toString(36).slice(2,7);
+const own=new Set([...v.querySelectorAll('[id]')].map(e=>e.id));for(const e of v.querySelectorAll('*'))for(const a of[...e.attributes]){if(a.name==='id')e.setAttribute('id',id+a.value);else if(/href$/i.test(a.name)&&own.has(a.value.slice(1)))a.value='#'+id+a.value.slice(1);else if(a.value.includes('url('))a.value=a.value.replace(/url\(\s*["']?#([^"')]+)["']?\s*\)/g,(m,n)=>`url(#${id}${n})`)}
+const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${(100-(x+w/2)*z).toFixed(1)} ${(200-(y+h)*z).toFixed(1)}) scale(${z.toFixed(4)})`);g.append(...v.childNodes);v.append(g);v.setAttribute('viewBox','0 0 200 200');return new XMLSerializer().serializeToString(v)}
+/** Puts the designs where a drawing left room for them, and says which ones it had. */
+function place(text){const v=safeSVG(text),hit=new Set();for(let g of v.querySelectorAll('[data-ref]')){const n=+g.getAttribute('data-ref'),r=st.cast[n-1];g.removeAttribute('data-ref');if(!r?.svg)continue;if(g.localName!=='g'){const x=document.createElementNS('http://www.w3.org/2000/svg','g');for(const a of['transform','data-move'])if(g.hasAttribute(a))x.setAttribute(a,g.getAttribute(a));g.replaceWith(x);g=x}
+g.textContent='';if(!g.hasAttribute('transform')&&!g.parentNode.closest('[transform]'))g.setAttribute('transform','translate(260 540)');g.append(...[...new DOMParser().parseFromString(r.svg,'image/svg+xml').documentElement.children].map(x=>document.importNode(x,true)));hit.add(n)}
+return{text:new XMLSerializer().serializeToString(v),hit}}
+const faces=new Map();
+async function portrait(r,c){const k=c.getContext('2d');k.clearRect(0,0,c.width,c.height);if(r.svg){if(!faces.has(r.svg))faces.set(r.svg,await raster(safeSVG(r.svg)));k.drawImage(faces.get(r.svg),0,280,720,720,8,8,176,176)}else if(imgs.has(r.pic)){const m=imgs.get(r.pic),z=Math.max(192/m.width,192/m.height);k.drawImage(m,(192-m.width*z)/2,(192-m.height*z)/2,m.width*z,m.height*z)}else{k.fillStyle='#14264a55';k.font='700 80px Kanit, sans-serif';k.textAlign='center';k.fillText('?',96,124)}}
+let sees=!!window.Outside;
+function castUI(){const b=$('cast');b.textContent='';st.cast.forEach((r,i)=>{const e=document.createElement('div'),o=inBox(r);e.className='who';e.innerHTML=`<div><canvas width="192" height="192" aria-label="${o?'สิ่งของ':'ตัวละคร'} ${i+1}"></canvas></div><div><label>${o?'ชื่อสิ่งของ':'ชื่อตัวละคร'}<input id="wn-${i}" data-w="name" maxlength="40" placeholder="${o?'เช่น รถส่งของ':'เช่น ป้าแดง'}"></label><label>ลักษณะ (เว้นว่างได้ถ้าใส่รูป)<textarea id="wl-${i}" rows="2" data-w="look" maxlength="400" placeholder="${o?'เช่น มอเตอร์ไซค์สีเหลือง กล่องแดงท้ายรถ':'เช่น ป้าวัย 50 ผมมวย ยิ้มใจดี ผ้ากันเปื้อนแดง'}"></textarea></label><input type="file" id="wf-${i}" accept="image/*" aria-label="รูปอ้างอิง ${i+1}" hidden><div class="row">${sees?`<button class="s" data-c="pick">${r.pic?'เปลี่ยนรูป':'ใส่รูปอ้างอิง'}</button>`:''}<button class="s hot" data-c="ai">${r.svg?'ออกแบบใหม่':'ให้ AI ออกแบบ'}</button><button class="s" data-c="del">ลบ</button></div><label class="chk"><input type="checkbox" id="wa-${i}" ${r.all?'checked':''}>ให้อยู่ทุกฉาก</label></div>`;
+e.querySelectorAll('[data-w]').forEach(x=>{x.value=r[x.dataset.w]||'';x.oninput=()=>{r[x.dataset.w]=x.value;if(x.dataset.w==='look')r.auto=false;keep()}});
+e.querySelector('[type=checkbox]').onchange=x=>{r.all=x.target.checked;keep()};e.querySelector('[type=file]').onchange=x=>x.target.files[0]&&castPic(r,x.target.files[0]);
+e.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{const a=x.dataset.c;if(a==='pick')$('wf-'+i).click();else if(a==='del'){st.cast.splice(i,1);castUI();keep()}else designOne(r)});b.append(e);portrait(r,e.querySelector('canvas')).catch(()=>{})});
+$('addwho').hidden=$('addwhat').hidden=st.cast.length>=3;$('recast').hidden=!st.cast.some(r=>r.svg);b.querySelectorAll('[data-c]').forEach(x=>x.disabled=drawing||x.dataset.c==='ai'&&!sample)}
+const addCast=kind=>{st.cast.push({kind,name:'',look:'',all:true});castUI();keep();say('castmsg',!sees?'':out?'รูปจะส่งให้ Google ตอนให้ AI ออกแบบเท่านั้น คีย์ฟรี Google อาจนำรูปไปใช้พัฒนาบริการ ใช้รูปที่เจ้าของอนุญาต และอย่าใช้รูปเด็ก':'รูปจะส่งให้ Claude ตอนให้ AI ออกแบบเท่านั้น ใช้รูปที่เจ้าของอนุญาต และอย่าใช้รูปเด็ก')};
+async function castPic(r,f){let im;try{im=await createImageBitmap(f)}catch{say('castmsg','เปิดรูปนี้ไม่ได้ ลองไฟล์ JPG หรือ PNG');return}const k=Math.min(1,768/im.width,768/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+r.pic=Date.now().toString(36)+Math.random().toString(36).slice(2,8);r.svg=undefined;if(r.auto)r.look='';imgs.set(r.pic,c);castUI();keep();say('castmsg','ใส่รูปแล้ว กด “ให้ AI ออกแบบ” เพื่อดูหน้าการ์ตูนก่อน หรือกดทำคลิปได้เลย');const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));await idb('readwrite',o=>o.put(b,r.pic)).catch(()=>{})}
+const designPrompt=(r,pic)=>{const o=inBox(r);return`ออกแบบ${o?'สิ่งของ':'หัวและใบหน้าตัวละคร'}แบบการ์ตูน 1 ชิ้น สำหรับใช้ซ้ำทุกฉากในคลิปแอนิเมชัน${r.name?` ชื่อ "${r.name}"`:''}
+${pic?`ใช้รูปที่แนบเป็นต้นแบบ วาดเป็นการ์ตูนที่คนดูแล้วรู้ว่าเป็น${o?'ชิ้นเดียวกัน เก็บรูปทรง สี และรายละเอียดเด่น':'คนหรือตัวเดียวกัน เก็บรูปหน้า ทรงผม สีผม สีผิว คิ้ว ตา จมูก ปาก แว่น หนวด หมวก และเครื่องประดับที่เห็น'} ไม่ต้องบอกว่าเป็นใคร ห้ามใส่โลโก้หรือตัวหนังสือ`:''}
+${r.look?`ลักษณะที่ต้องการ: ${r.look}`:''}
+ตอบ 2 ส่วนนี้เท่านั้น
+ส่วนแรก หนึ่งบรรทัดขึ้นต้นด้วย LOOK: บรรยายไม่เกิน 200 ตัวอักษร ${o?'รูปทรง สี ขนาด':'วัย ทรงผม สีผิว และเสื้อผ้าทั้งตัวพร้อมสี ถ้าเห็นไม่ครบให้เลือกชุดที่เข้ากัน'}
+ส่วนที่สอง โค้ด <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"> หนึ่งชุด พื้นหลังโปร่งใส ${o?'วาดทั้งชิ้นเต็มกรอบ ฐานอยู่ขอบล่าง หันไปทางขวา ส่วนที่หมุนได้ เช่น ล้อ ให้ครอบด้วย <g data-move="spin"> แยกล้อละกลุ่ม':'วาดเฉพาะหัว หน้า ผม หู และหมวกถ้ามี หันหน้าตรง คางอยู่ขอบล่าง ไม่มีคอ ไม่มีลำตัว ตาทั้งสองข้างครอบด้วย <g data-move="blink"> ปากครอบด้วย <g data-move="talk">'}
+วาดสวยเหมือนนักวาดการ์ตูนมืออาชีพ แบบแบน เส้นโค้งเนียน มีแสงเงา ใช้ attribute แทน class และ style ไม่เกิน 45 ชิ้น`};
+async function design(r){const b=r.pic&&sees?await idb('readonly',o=>o.get(r.pic)).catch(()=>null)||(imgs.has(r.pic)?await new Promise(ok=>{const m=imgs.get(r.pic),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);c.toBlob(ok,'image/jpeg',.88)}):null):null;
+const a=(await(out?out.sketch:sample)(designPrompt(r,!!b),{cache:false,modelTier:'complex',...(b?{images:[b]}:{}),...(abort&&!abort.signal.aborted?{signal:abort.signal}:{})})).text||'',x=/<svg[\s\S]*?<\/svg>/.exec(a.replace(/<!--[\s\S]*?-->/g,''))?.[0];if(!x)throw{code:'bad'};
+const svg=await stamp(x),look=/LOOK:\s*([^\n<]+)/.exec(a)?.[1].replace(/\*/g,'').trim().slice(0,400);r.svg=svg;if(look&&(!r.look.trim()||r.auto)){r.look=look;r.auto=true}castUI();keep()}
+const told=r=>!!(r.pic&&sees||r.look?.trim()||r.name?.trim());
+async function readyCast(tell){for(const r of st.cast)if(!r.svg&&told(r)){tell(`${AI} กำลังออกแบบ${inBox(r)?'สิ่งของ':'ตัวละคร'}${r.name?` “${r.name}”`:''}`);await design(r)}}
+async function designOne(r){if(!sample){say('castmsg',none);return}if(!told(r)){say('castmsg','ใส่รูปหรือพิมพ์ลักษณะก่อน');return}if(busy||drawing)return;abort=new AbortController();lock(true);say('castmsg',`${AI} กำลังออกแบบ ใช้เวลาราว 1 นาที`);let m;try{await design(r);m='ได้แล้ว ถ้ายังไม่เหมือน แก้ช่องลักษณะแล้วกดออกแบบใหม่ พอใจแล้วค่อยวาดฉาก'}catch(e){m=err(e)}lock(false);say('castmsg',m)}
+const castNote=()=>{const l=st.cast.map((r,i)=>[r,i+1]).filter(([r])=>r.svg);if(!l.length)return'';return`
+ตัวละครและของประจำเรื่อง แอปมีรูปเก็บไว้แล้ว ให้วางตัวแทนไว้ในภาพ ห้ามวาดเอง ถ้าคำบรรยายภาพขัดกับลักษณะนี้ให้ยึดลักษณะนี้
+${l.map(([r,n])=>`หมายเลข ${n} ${inBox(r)?'สิ่งของ':'ตัวละคร'}${r.name?` "${r.name}"`:''}: ${r.look||'-'} ${r.all?'ต้องมีครบทุกภาพ':'ใส่เฉพาะภาพที่พูดถึง'} ${inBox(r)?`วางทั้งชิ้นด้วย <g data-ref="${n}" transform="translate(x y) scale(s)"></g>`:`วาดเฉพาะคอ ลำตัว แขน ขา และเสื้อผ้า ให้เหมือนเดิมทุกภาพ แล้ววางหัวด้วย <g data-ref="${n}" transform="translate(x y) scale(s)"></g> ต่อท้ายลำตัว ในกลุ่ม data-move เดียวกัน`}`).join('\n')}
+ตัวแทนแต่ละอันเป็นกรอบ 200x200 จุด (100,200) คือ${l.every(([r])=>inBox(r))?'ฐาน':'คางของหัว หรือฐานของสิ่งของ'} ซึ่งต้องต่อกับคอหรือวางบนพื้นพอดี ใช้ scale 0.7 ถึง 1.6 ให้สมส่วน และให้เห็นเต็มในช่วง y 470 ถึง 1000 ตัวละครอื่นที่ไม่มีหมายเลขให้หน้าตาต่างออกไป
+`};
+$('addwho').onclick=()=>addCast('who');$('addwhat').onclick=()=>addCast('thing');
+$('recast').onclick=()=>{if(busy||drawing)return;const l=st.scenes.filter(q=>!q.pic||q.ai);abort=new AbortController();halt=false;aiPics(l,false,'castmsg')};
 function draw(c,i,p,small){const q=st.scenes[i];c.clearRect(0,0,W,H);if(!q){c.fillStyle='#ffc72e';c.fillRect(0,0,W,H);return}
 const im=imgs.get(q.pic),t=p*q.sec;let[bg,ink]=cols[i===st.scenes.length-1?0:[0,1,0,1][i%4]];
 const toon=!!im?.text;if(toon){scenery(c,im,i,p,t);ink='#fff'}
@@ -576,7 +643,7 @@ function run(done,tick){const id=++playing,t0=performance.now(),T=total();const 
 let actx=null,abuf=null,asrc=[];
 $('audio').onchange=async e=>{const f=e.target.files[0];abuf=null;if(!f)return;try{actx??=new AudioContext();abuf=await actx.decodeAudioData(await f.arrayBuffer());say('msg','ใส่เสียงแล้ว')}catch{say('msg','เปิดไฟล์เสียงนี้ไม่ได้ ลองไฟล์ MP3')}};
 const said=new Map(),RATE24=24000;let track=null;
-const HERS=['female','low','g:Sulafat','g:Aoede','g:Leda'];
+const HERS=['female','low',...Object.entries(window.Outside?.VOICES||{}).filter(([,n])=>n.startsWith('ผู้หญิง')).map(([v])=>v)];
 const spoken=t=>HERS.includes(st.voice)?t.replace(/(ไหม|มั้ย|นะ|อะไร|ไหน|เท่าไหร่|เท่าไร|ยังไง|หรือยัง|หรือเปล่า|บ้าง)(\s*)ครับ/g,'$1$2คะ').replace(/ครับ/g,'ค่ะ').replace(/ผม(?=ขอ|จะ|อยาก|คิด|ชวน|เอง)/g,'เรา'):t;
 const cloud=()=>st.voice.startsWith('g:');
 const voiced=()=>st.voice!=='none'&&(cloud()?!!out?.key:!!window.Voice)&&st.scenes.some(q=>q.say.trim());
@@ -612,13 +679,20 @@ async function setFx(list,fx,from){hush();st.fx=fx;for(const q of list){q.fx=fx;
 function dropMine(q){hush();push();$('undo').disabled=false;q.rec=q.recFor=undefined;scenes();check();keep();tellMe(q,'ลบแล้ว ฉากนี้จะใช้เสียงพากย์จาก AI แทน')}
 const hush=()=>{try{ear?.stop()}catch{}ear=null};
 async function hearMine(q){if(busy)return;if(ear){hush();return}if(playing){playing=0;quiet();names(0);still()}actx??=new AudioContext();actx.resume();const a=await myVoice(q);if(!a?.length){tellMe(q,'ไม่พบเสียงพูดในไฟล์นี้ ลองอัดใหม่');return}hush();const b=actx.createBuffer(1,a.length,RATE24),s=actx.createBufferSource();b.copyToChannel(a,0);s.buffer=b;s.connect(actx.destination);s.onended=()=>{if(ear===s)ear=null};ear=s;s.start()}
+/* The tone is changed on the device after the voice is made, so trying another one costs nothing. */
+const toned=a=>Mine.tone(a,+st.tone||0,+st.air||0),wholeKey=l=>['all',st.voice,st.rate,st.fixes,...l,...(st.mood?['mood:'+st.mood]:[])].join('|'),lineKey=q=>[st.voice,st.rate,st.fixes,q.say].join('|');
+const toneSay=()=>{const t=+st.tone||0,a=+st.air||0;$('tone').value=t;$('air').value=a;$('mood').value=st.mood||'';say('tonesay',t?t>0?'สูงขึ้น '+t:'ทุ้มลง '+-t:'ปกติ');say('airsay',['นุ่มมาก','นุ่มขึ้น','ปกติ','ใสขึ้น','ใสมาก'][a+2])};
+async function tryTone(){if(busy||drawing||mic.q||st.voice==='none')return;if(playing){playing=0;quiet();names(0);still()}const i=st.scenes.findIndex(q=>!q.rec&&q.say.trim());if(i<0)return;let a=null;
+if(cloud()){const k=wholeKey(st.scenes.map(q=>q.rec?'':spoken(q.say)));a=(said.get(k)||await recall(k))?.[i]}else a=said.get(lineKey(st.scenes[i]))?.audio;
+if(!a){say('vmsg','ตั้งโทนเสียงแล้ว กดฟังเสียงพากย์เพื่อฟัง หลังจากนั้นปรับโทนกี่รอบก็ได้ ไม่ใช้โควตาเพิ่ม');return}
+a=toned(a);hush();actx??=new AudioContext();actx.resume();const b=actx.createBuffer(1,a.length,RATE24),x=actx.createBufferSource();b.copyToChannel(a,0);x.buffer=b;x.connect(actx.destination);x.onended=()=>{if(ear===x)ear=null};ear=x;x.start();say('vmsg',`กำลังลองโทนใหม่กับบทฉาก ${i+1} ไม่ใช้โควตาเพิ่ม`)}
 async function prepare(){hush();track=mouth=null;actx??=new AudioContext();actx.resume();const mine=new Map();for(const[i,q]of st.scenes.entries())if(q.rec){say('vmsg',`กำลังแปลงเสียงที่อัด ฉาก ${i+1}`);const a=await myVoice(q);if(a?.length)mine.set(q,a)}
 const others=st.scenes.map(q=>mine.has(q)?'':spoken(q.say)),AIvoice=voiced()&&others.some(x=>x.trim());
 if(!mine.size&&!AIvoice){if(out&&st.voice!=='none')say('vmsg','ยังไม่มีเสียงพากย์ ใส่ Gemini API key ก่อน');return}
-let ready=null;if(!AIvoice);else if(cloud()){const k=['all',st.voice,st.rate,st.fixes,...others].join('|');if(!said.has(k)){const old=await recall(k);if(old)said.set(k,old);else{say('vmsg','Gemini กำลังพากย์ทั้งคลิป…');const a=await out.speak(others.map(x=>fixes().reduce((t,[a,b])=>t.split(a).join(b),x)),st.voice,+st.rate,s=>say('vmsg',`Google ให้ใช้เสียงได้จำกัดต่อนาที รอ ${s} วินาทีแล้วจะทำต่อเอง`));said.set(k,a);remember(k,a)}}ready=said.get(k);$('spare').hidden=true}
+let ready=null;if(!AIvoice);else if(cloud()){const k=wholeKey(others);if(!said.has(k)){const old=await recall(k);if(old)said.set(k,old);else{say('vmsg','Gemini กำลังพากย์ทั้งคลิป…');const a=await out.speak(others.map(x=>fixes().reduce((t,[a,b])=>t.split(a).join(b),x)),st.voice,+st.rate,s=>say('vmsg',`Google ให้ใช้เสียงได้จำกัดต่อนาที รอ ${s} วินาทีแล้วจะทำต่อเอง`),st.mood);said.set(k,a);remember(k,a)}}ready=said.get(k);$('spare').hidden=true}
 else await Voice.load(st.voice,n=>say('vmsg',`กำลังโหลดเสียง ${(n/1048576).toFixed(0)} MB`));
 const lost=new Set(),clips=[];let longer=false;
-for(const[i,q]of st.scenes.entries()){if(mine.has(q)||!AIvoice){const a=mine.get(q)||new Float32Array(1),need=Math.ceil(a.length/RATE24+.35);if(need>q.sec){q.sec=need;longer=true}clips.push(a);continue}if(!ready)say('vmsg',`กำลังพากย์ฉาก ${i+1} จาก ${st.scenes.length}`);await new Promise(r=>setTimeout(r,20));const k=[st.voice,st.rate,st.fixes,q.say].join('|');if(!ready&&!said.has(k)){if(said.size>60)said.clear();said.set(k,await Voice.speak(spoken(q.say),{speed:+st.rate,voice:st.voice,fixes:fixes()}))}const c=ready?{audio:ready[i],lost:[]}:said.get(k);c.lost.forEach(x=>lost.add(x));const need=Math.ceil(c.audio.length/RATE24+.35);if(need>q.sec){q.sec=need;longer=true}clips.push(c.audio)}
+for(const[i,q]of st.scenes.entries()){if(mine.has(q)||!AIvoice){const a=mine.get(q)||new Float32Array(1),need=Math.ceil(a.length/RATE24+.35);if(need>q.sec){q.sec=need;longer=true}clips.push(a);continue}if(!ready)say('vmsg',`กำลังพากย์ฉาก ${i+1} จาก ${st.scenes.length}`);await new Promise(r=>setTimeout(r,20));const k=lineKey(q);if(!ready&&!said.has(k)){if(said.size>60)said.clear();said.set(k,await Voice.speak(spoken(q.say),{speed:+st.rate,voice:st.voice,fixes:fixes()}))}const c=ready?{audio:ready[i],lost:[]}:said.get(k);c.lost.forEach(x=>lost.add(x));const need=Math.ceil(c.audio.length/RATE24+.35);if(need>q.sec){q.sec=need;longer=true}clips.push(toned(c.audio))}
 if(longer){scenes();check();keep()}
 const all=new Float32Array(Math.ceil(total()*RATE24));let t=.15;clips.forEach((c,i)=>{const o=Math.round(t*RATE24);all.set(c.subarray(0,Math.max(0,all.length-o)),o);t+=+st.scenes[i].sec});
 track=actx.createBuffer(1,all.length,RATE24);track.copyToChannel(all,0);{const a=[];for(let i=0;i+480<=all.length;i+=480){let s=0;for(let k=i;k<i+480;k++)s+=all[k]*all[k];a.push(Math.sqrt(s/480))}const m=[...a].sort((x,y)=>x-y)[Math.floor(a.length*.97)]||1;mouth={now:0,a:a.map(x=>Math.min(1,x/m))}}
@@ -629,10 +703,11 @@ if(track){const v=actx.createBufferSource();v.buffer=track;v.connect(out);v.star
 function quiet(){for(const a of asrc)try{a.stop()}catch{}asrc=[]}
 /* ---------- render UI ---------- */
 const say=(id,t)=>{$(id).textContent=t};
-function fill(){$('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button id="k-${k}" data-k="${k}" aria-pressed="${k===st.kind}">${v}</button>`).join('');FIELDS.forEach(f=>$(f).value=st.d[f]||'');$('joined').checked=!!st.d.joined;$('subs').checked=st.subs;$('voice').value=st.voice;$('rate').value=st.rate;$('fixes').value=st.fixes;$('shopbox').hidden=st.kind!=='review';$('caption').value=st.caption;$('undo').disabled=!past.length;scenes();days();check();getPics()}
+function fill(){$('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button id="k-${k}" data-k="${k}" aria-pressed="${k===st.kind}">${v}</button>`).join('');FIELDS.forEach(f=>$(f).value=st.d[f]||'');$('joined').checked=!!st.d.joined;$('subs').checked=st.subs;$('voice').value=st.voice;$('rate').value=st.rate;$('fixes').value=st.fixes;toneSay();castUI();$('shopbox').hidden=st.kind!=='review';$('caption').value=st.caption;$('undo').disabled=!past.length;scenes();days();check();getPics()}
 /* A page opened from a file on an Android phone never gets the microphone, whatever Chrome's settings say, so there the phone's own recorder does the job. */
 const PHONE=/Android/i.test(navigator.userAgent),byApp=()=>mic.no||PHONE&&(!window.isSecureContext||/^(content|file):$/.test(location.protocol));
-const meBox=q=>`<div class="me"><b>พากย์เอง</b><div class="row">${byApp()?`${PHONE?`<button class="s hot" data-r="app">${q.rec?'อัดใหม่ด้วยแอปของมือถือ':'อัดด้วยแอปของมือถือ'}</button>`:''}<button class="s ${PHONE?'':'hot'}" data-r="pick">เลือกไฟล์เสียง</button>${mic.no?'<button class="s" data-r="rec">ลองไมค์อีกครั้ง</button>':''}`:`<button class="s ${mic.q===q?'go':'hot'}" data-r="rec">${mic.q===q?'หยุดอัด':q.rec?'อัดใหม่':'อัดเสียงฉากนี้'}</button><button class="s" data-r="pick" ${mic.q?'disabled':''}>เลือกไฟล์เสียง</button>`}${q.rec?'<button class="s" data-r="hear">ฟังเสียงที่อัด</button><button class="s" data-r="del">ลบเสียงที่อัด</button>':''}</div><progress id="lv-${q.id}" max="1" value="0" ${mic.q===q?'':'hidden'}></progress>${q.rec?`<label>ทำเสียงให้เป็น<select id="fx-${q.id}" data-r="fx">${Object.entries(Mine.EFFECTS).map(([k,v])=>`<option value="${k}" ${k===q.fx?'selected':''}>${v.name}</option>`).join('')}</select></label><button class="s" data-r="all">ใช้เสียงแบบนี้ทุกฉากที่อัด</button>`:''}<input id="rf-${q.id}" type="file" accept="audio/*" data-r="file" aria-label="ไฟล์เสียงของฉากนี้" hidden><input id="ra-${q.id}" type="file" accept="audio/*" capture data-r="file" aria-label="อัดเสียงของฉากนี้" hidden>${byApp()&&PHONE&&!q.rec?'<p class="hint">แอปอัดเสียงจะเปิดขึ้นมาบังบท อ่านบทให้คล่องก่อนกด อัดเสร็จแล้วกดบันทึกหรือตกลง เสียงจะกลับมาที่ฉากนี้เอง</p>':''}<p class="msg" id="rm-${q.id}" role="status">${mic.says?.q===q?mic.says.t:''}</p></div>`;
+const fxList=on=>[['เสียงของคุณเอง',k=>/^(bright|clean)$/.test(k)],['เปลี่ยนเป็นเสียงผู้หญิง',(k,v)=>v.group],['เสียงการ์ตูน',(k,v)=>!v.group&&!/^(bright|clean)$/.test(k)]].map(([n,f])=>`<optgroup label="${n}">${Object.entries(Mine.EFFECTS).filter(([k,v])=>f(k,v)).map(([k,v])=>`<option value="${k}" ${k===on?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
+const meBox=q=>`<div class="me"><b>พากย์เอง</b><div class="row">${byApp()?`${PHONE?`<button class="s hot" data-r="app">${q.rec?'อัดใหม่ด้วยแอปของมือถือ':'อัดด้วยแอปของมือถือ'}</button>`:''}<button class="s ${PHONE?'':'hot'}" data-r="pick">เลือกไฟล์เสียง</button>${mic.no?'<button class="s" data-r="rec">ลองไมค์อีกครั้ง</button>':''}`:`<button class="s ${mic.q===q?'go':'hot'}" data-r="rec">${mic.q===q?'หยุดอัด':q.rec?'อัดใหม่':'อัดเสียงฉากนี้'}</button><button class="s" data-r="pick" ${mic.q?'disabled':''}>เลือกไฟล์เสียง</button>`}${q.rec?'<button class="s" data-r="hear">ฟังเสียงที่อัด</button><button class="s" data-r="del">ลบเสียงที่อัด</button>':''}</div><progress id="lv-${q.id}" max="1" value="0" ${mic.q===q?'':'hidden'}></progress>${q.rec?`<label>ทำเสียงให้เป็น<select id="fx-${q.id}" data-r="fx">${fxList(q.fx)}</select></label><button class="s" data-r="all">ใช้เสียงแบบนี้ทุกฉากที่อัด</button>`:''}<input id="rf-${q.id}" type="file" accept="audio/*" data-r="file" aria-label="ไฟล์เสียงของฉากนี้" hidden><input id="ra-${q.id}" type="file" accept="audio/*" capture data-r="file" aria-label="อัดเสียงของฉากนี้" hidden>${byApp()&&PHONE&&!q.rec?'<p class="hint">แอปอัดเสียงจะเปิดขึ้นมาบังบท อ่านบทให้คล่องก่อนกด อัดเสร็จแล้วกดบันทึกหรือตกลง เสียงจะกลับมาที่ฉากนี้เอง</p>':''}<p class="msg" id="rm-${q.id}" role="status">${mic.says?.q===q?mic.says.t:''}</p></div>`;
 function scenes(){const b=$('scenes');b.textContent='';st.scenes.forEach((q,i)=>{q.id??=++uid;uid=Math.max(uid,q.id);const e=document.createElement('div');e.className='scene';e.innerHTML=`<div><canvas width="144" height="256" role="button" tabindex="0" aria-label="ดูฉาก ${i+1}"></canvas></div><div><label>ข้อความบนจอ<input id="sc-${q.id}" data-f="screen"></label><label>บทพูด<textarea id="sy-${q.id}" rows="2" data-f="say"></textarea></label><div class="mini"><label>วินาที<input id="se-${q.id}" type="number" min="2" max="30" data-f="sec"></label><label>ภาพวาดเมื่อไม่มีรูป<select id="ar-${q.id}" data-f="art">${Object.entries(ART).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>${meBox(q)}<label>รูปของฉากนี้<input id="im-${q.id}" type="file" accept="image/*"></label><label>อยากได้รูปแบบไหน (เว้นว่างได้)<input id="ip-${q.id}" data-f="want" placeholder="เช่น ข้าวผัดปูจานใหญ่ ริมทะเล"></label><div class="row"><button class="s hot" data-a="ai">${q.pic?"เปลี่ยนรูปด้วย AI":"ให้ AI สร้างรูป"}</button><button class="s" data-a="up" ${i?'':'disabled'}>เลื่อนขึ้น</button><button class="s" data-a="down" ${i<st.scenes.length-1?'':'disabled'}>เลื่อนลง</button><button class="s" data-a="del" ${st.scenes.length>1?'':'disabled'}>ลบฉาก</button><button class="s" data-a="noimg" ${q.pic?'':'hidden'}>เอารูปออก</button></div></div>`;
 e.querySelectorAll('[data-f]').forEach(x=>{const f=x.dataset.f;x.value=q[f]??'';x.oninput=()=>{q[f]=f==='sec'?Math.min(30,Math.max(2,+x.value||2)):x.value;at=i;$('total').textContent=total();still();check();keep()}});
 e.querySelector('[type=file]').onchange=async v=>{const f=v.target.files[0];if(!f)return;try{await setPic(q,await createImageBitmap(f),false)}catch{say('msg','เปิดรูปนี้ไม่ได้ ลองไฟล์ JPG หรือ PNG')}};
@@ -649,12 +724,13 @@ const out=window.Outside,AI=out?'Gemini':'Claude';
 const RULES=`คุณเขียนคอนเทนต์ภาษาไทยให้เพจ Facebook "0% - ร้านค้าได้เต็ม คนส่งได้ชัวร์" บริการส่งอาหารชุมชน เขต${AREA}
 ข้อเท็จจริงที่ใช้ได้: ไม่หัก GP ร้านค้า, ลูกค้าจ่ายราคาหน้าร้านและโอนตรงเข้าร้าน, ค่าส่ง 2 กม.แรก 25 บาท กม.ถัดไป +5 บาท, ไรเดอร์ไม่ต้องสำรองจ่ายค่าอาหาร, ทิปเป็นของไรเดอร์ 100%
 กติกา: เพจเพิ่งเริ่ม ห้ามบอกว่ามีร้าน ไรเดอร์ ลูกค้า หรือออเดอร์แล้ว ให้พูดว่ากำลังหากลุ่มแรก ห้ามแต่งรีวิว รสชาติ ราคา หรือสถิติ ห้ามเอ่ยชื่อแอปอื่น ห้ามพูดว่า "กว่า 30%" ถ้าพูดเรื่อง GP ให้ใช้ "ถ้าโดนหัก 30%" ห้ามสัญญารายได้ เป็นกันเอง ลงท้ายครับ ประโยคสั้น`;
+const castTold=()=>{const l=st.cast.filter(told);return l.length?`\nตัวละครและของประจำเรื่อง ให้มีบทบาทในเรื่องและอยู่ในช่อง pic: ${l.map(r=>`${inBox(r)?'สิ่งของ':'ตัวละคร'} ${r.name||'ไม่มีชื่อ'}${r.look?` (${r.look})`:''} ${r.all?'อยู่ทุกฉาก':'อยู่เฉพาะฉากที่เกี่ยว'}`).join(' / ')}`:''};
 async function ask(kind,d,signal){const info=kind==='review'?`\nชื่อร้าน: ${d.shop||'(ไม่ระบุ)'}\nเมนู: ${d.menu||'(ไม่ระบุ)'}\nราคา: ${d.price?d.price+' บาท':'(ไม่ระบุ ห้ามเดา)'}\nพิกัด: ${d.place||'(ไม่ระบุ)'}\n${d.joined?'ร้านเข้าร่วมกับ 0% แล้ว':'ร้านยังไม่เข้าร่วม แคปชันต้องมีประโยค "ร้านนี้ยังไม่ได้อยู่ในระบบส่งของ 0%"'}`:'';
-const r=await sample.json(`${RULES}\n\nประเภท: ${KINDS[kind]}\nเรื่อง: ${d.topic}${info}${kind==='story'?'\nเล่าเป็นเรื่องสั้นมีตัวละครสมมติ 1-2 ตัว มีเปิดเรื่อง ปัญหา จุดพลิก และตอนจบอุ่นใจ ห้ามทำให้เข้าใจว่าเป็นเรื่องจริง แคปชันต้องมีคำว่า "เรื่องสมมติ"':''}\nถ้าเรื่องที่ให้มาเป็นเนื้อหายาว ให้ย่อจากเนื้อหานั้น ไม่เพิ่มข้อเท็จจริงใหม่\n\nเขียนบทคลิปการ์ตูน 20-35 วินาที 5 ฉาก ฉากแรกต้องหยุดคนเลื่อนใน 3 วินาที และแคปชันพร้อมแฮชแท็กไม่เกิน 4 อัน\nตอบเป็น JSON เท่านั้น: {"scenes":[{"sec":จำนวนเต็ม 3-8,"screen":"ข้อความบนจอไม่เกิน 35 ตัวอักษร ไม่มีอีโมจิ","say":"บทพูดไม่เกิน 90 ตัวอักษร","pic":"บรรยายภาพการ์ตูนของฉากนี้ ใครทำอะไร ที่ไหน อะไรขยับ ถ้ามีตัวละครให้บอกหน้าตา ทรงผม และสีเสื้อผ้าซ้ำทุกฉาก ไม่เกิน 250 ตัวอักษร","art":"หนึ่งใน ${Object.keys(ART).join('|')}"}],"caption":"..."}\nart: coins7 = เงินหาย, coins10 = เงินครบ, fee ใช้เฉพาะตัวอย่างส่ง 5 กม. 40 บาท`,{signal});
+const r=await sample.json(`${RULES}\n\nประเภท: ${KINDS[kind]}\nเรื่อง: ${d.topic}${info}${kind==='story'?'\nเล่าเป็นเรื่องสั้นมีตัวละครสมมติ 1-2 ตัว มีเปิดเรื่อง ปัญหา จุดพลิก และตอนจบอุ่นใจ ห้ามทำให้เข้าใจว่าเป็นเรื่องจริง แคปชันต้องมีคำว่า "เรื่องสมมติ"':''}${castTold()}\nถ้าเรื่องที่ให้มาเป็นเนื้อหายาว ให้ย่อจากเนื้อหานั้น ไม่เพิ่มข้อเท็จจริงใหม่\n\nเขียนบทคลิปการ์ตูน 20-35 วินาที 5 ฉาก ฉากแรกต้องหยุดคนเลื่อนใน 3 วินาที และแคปชันพร้อมแฮชแท็กไม่เกิน 4 อัน\nตอบเป็น JSON เท่านั้น: {"scenes":[{"sec":จำนวนเต็ม 3-8,"screen":"ข้อความบนจอไม่เกิน 35 ตัวอักษร ไม่มีอีโมจิ","say":"บทพูดไม่เกิน 90 ตัวอักษร","pic":"บรรยายภาพการ์ตูนของฉากนี้ ใครทำอะไร ที่ไหน อะไรขยับ ถ้ามีตัวละครให้บอกหน้าตา ทรงผม และสีเสื้อผ้าซ้ำทุกฉาก ไม่เกิน 250 ตัวอักษร","art":"หนึ่งใน ${Object.keys(ART).join('|')}"}],"caption":"..."}\nart: coins7 = เงินหาย, coins10 = เงินครบ, fee ใช้เฉพาะตัวอย่างส่ง 5 กม. 40 บาท`,{signal});
 const sc=(Array.isArray(r?.scenes)?r.scenes:[]).slice(0,8).map(q=>({...s(Math.min(15,Math.max(2,Math.round(+q.sec)||5)),String(q.say||''),String(q.screen||''),ART[q.art]?q.art:'plate'),want:String(q.pic||'').slice(0,600)}));if(!sc.length||!r.caption)throw{code:'bad'};return{scenes:sc,caption:String(r.caption)}}
-const err=e=>({rate_limited:`ใช้ ${AI} ถี่เกินไป รอสักครู่แล้วลองใหม่`,not_granted:'ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude',aborted:'หยุดแล้ว',badkey:'คีย์ใช้ไม่ได้ ตรวจว่าคัดลอกมาครบ',quota:'ใช้โควตาฟรีของ Google ครบแล้ว รอสักครู่แล้วลองใหม่ ถ้ายังไม่ได้ให้ลองใหม่พรุ่งนี้',minute:'Google ให้ใช้ได้จำกัดต่อนาที รอ 1 นาทีแล้วลองใหม่',day:out?`ใช้โควตาฟรีของวันนี้ครบแล้ว ใช้ได้อีก${out.resets()}`:'',unpaid:'รูปแบบเหมือนถ่ายต้องเปิดชำระเงินกับ Google เลือก “การ์ตูนขยับได้” เพื่อใช้ฟรี',denied:'Google ไม่อนุญาตให้คีย์นี้ใช้บริการนี้',offline:'ต่อ Google ไม่ได้ เช็กอินเทอร์เน็ต'}[e?.code]||`${AI} ทำไม่สำเร็จ ลองกดอีกครั้ง`);
+const err=e=>({rate_limited:`ใช้ ${AI} ถี่เกินไป รอสักครู่แล้วลองใหม่`,not_granted:'ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude',aborted:'หยุดแล้ว',badkey:'คีย์ใช้ไม่ได้ ตรวจว่าคัดลอกมาครบ',quota:'ใช้โควตาฟรีของ Google ครบแล้ว รอสักครู่แล้วลองใหม่ ถ้ายังไม่ได้ให้ลองใหม่พรุ่งนี้',minute:'Google ให้ใช้ได้จำกัดต่อนาที รอ 1 นาทีแล้วลองใหม่',day:out?`ใช้โควตาฟรีของวันนี้ครบแล้ว ใช้ได้อีก ${out.resets()}`:'',unpaid:'รูปแบบเหมือนถ่ายต้องเปิดชำระเงินกับ Google เลือก “การ์ตูนขยับได้” เพื่อใช้ฟรี',denied:'Google ไม่อนุญาตให้คีย์นี้ใช้บริการนี้',offline:'ต่อ Google ไม่ได้ เช็กอินเทอร์เน็ต'}[e?.code]||`${AI} ทำไม่สำเร็จ ลองกดอีกครั้ง`);
 let drawing=false;
-const lock=b=>{['write','auto','more','all','replan','allpics'].forEach(i=>$(i).disabled=b||!sample);document.querySelectorAll('[data-a=ai]').forEach(x=>x.disabled=b||!sample);drawing=b;document.querySelectorAll('#days button').forEach(x=>x.disabled=b)};
+const lock=b=>{['write','auto','more','all','replan','allpics'].forEach(i=>$(i).disabled=b||!sample);document.querySelectorAll('[data-a=ai],[data-c=ai],#recast').forEach(x=>x.disabled=b||!sample);document.querySelectorAll('[data-c=pick],[data-c=del],#addwho,#addwhat').forEach(x=>x.disabled=b);drawing=b;document.querySelectorAll('#days button').forEach(x=>x.disabled=b)};
 const none=out?'ใส่ Gemini API key ก่อนใช้ปุ่มนี้':'ตอนนี้เรียก Claude จากหน้านี้ไม่ได้ ยังใช้บทตัวอย่างและแก้เองได้';
 async function write(){if(!sample){say('msg',none);return false}const k=st.kind,d={...st.d};lock(true);if(!abort||abort.signal.aborted)abort=new AbortController();say('msg',`${AI} กำลังเขียน…`);try{const r=await ask(k,d,abort?.signal);keep();push();st.day=null;st.kind=k;st.d=d;st.scenes=r.scenes;st.caption=r.caption;done('เขียนเสร็จแล้ว อ่านทวนก่อนสร้างวิดีโอ');lock(false);return true}catch(e){say('msg',err(e));lock(false);return false}}
 const wish=q=>q.want?.trim()||`ฉากในคลิปที่พูดว่า "${q.say||q.screen}"`;
@@ -677,21 +753,22 @@ ${qs.map((q,i)=>`ภาพที่ ${i+1}: ${wish(q)}`).join('\n')}
 
 แต่ละภาพ: <svg data-scene="เลขภาพ" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280">
 กติกาการวาด: เต็มกรอบ ภาพแบนสวยเหมือนนักวาดการ์ตูนมืออาชีพ มีฉากหลัง ฉากกลาง ฉากหน้า แสงและเงา รูปทรงโค้งเนียน สัดส่วนถูกต้อง ตัวละครหน้าตาเป็นมิตร ถ้าตัวละครเดิมอยู่หลายภาพต้องหน้าตาและเสื้อผ้าเหมือนเดิม โทนเหลือง #ffc72e กรมท่า #14264a แดง #d8321f กับสีจริงของสิ่งของ ครึ่งบนเรียบโล่งเพราะมีข้อความทับ ตัวแบบหลักอยู่ช่วง y 480 ถึง 1000 ใต้นั้นเป็นแค่พื้น เพราะมีซับทับ ห้ามมีตัวหนังสือ โลโก้ รูปภายนอก หรือ script ใช้ attribute แทน class และ style ใช้ไม่เกิน 80 ชิ้นต่อภาพ
-กติกาแอนิเมชัน: สิ่งที่ควรขยับให้ครอบด้วย <g data-move="ชื่อ"> ภาพละ 3 ถึง 7 กลุ่ม วาดในตำแหน่งสุดท้ายของมัน กลุ่มหนึ่งต้องมีครบทุกชิ้นของสิ่งนั้น ซ้อนกันได้ เช่น ล้อ spin อยู่ใน รถ drive หรือ ตา blink และแขน wave อยู่ในตัวคน แขนให้ใส่ data-pivot="x y" ที่หัวไหล่ ชื่อที่ใช้ได้:
+${castNote()}กติกาแอนิเมชัน: สิ่งที่ควรขยับให้ครอบด้วย <g data-move="ชื่อ"> ภาพละ 3 ถึง 7 กลุ่ม วาดในตำแหน่งสุดท้ายของมัน กลุ่มหนึ่งต้องมีครบทุกชิ้นของสิ่งนั้น ซ้อนกันได้ เช่น ล้อ spin อยู่ใน รถ drive หรือ ตา blink และแขน wave อยู่ในตัวคน แขนให้ใส่ data-pivot="x y" ที่หัวไหล่ ชื่อที่ใช้ได้:
 ${MOVES}
 ตอบเป็นโค้ด <svg> ${qs.length} ชุดเรียงกันอย่างเดียว`;
-async function draws(qs){if(out&&$('look').value==='photo')return[await createImageBitmap(await out.picture(`Photorealistic vertical photo for a short video about community food delivery in Chonburi, Thailand. Scene: ${wish(qs[0])}. Warm natural light, real everyday Thai setting, candid. Keep the top 45% simple and uncluttered. No text, no letters, no logos, no brand names, no app screens.`))];
+/** first(q): this scene has not been tried yet, so a drawing without the cast is sent back once. */
+async function draws(qs,first){if(out&&$('look').value==='photo')return[await createImageBitmap(await out.picture(`Photorealistic vertical photo for a short video about community food delivery in Chonburi, Thailand. Scene: ${wish(qs[0])}. ${st.cast.filter(r=>r.look).map(r=>`Recurring ${inBox(r)?'object':'fictional person'}: ${r.look}.`).join(' ')} Warm natural light, real everyday Thai setting, candid. Keep the top 45% simple and uncluttered. No text, no letters, no logos, no brand names, no app screens.`))];
 const r=await(out?out.sketch:sample)(drawPrompt(qs),{cache:false,modelTier:'complex',...(abort&&!abort.signal.aborted?{signal:abort.signal}:{})}),all=(r.text||'').replace(/<!--[\s\S]*?-->/g,'').match(/<svg[\s\S]*?<\/svg>/g)||[],got=qs.map(()=>null);
-for(const[i,x]of all.entries()){const n=+/data-scene=["']?(\d+)/.exec(x.slice(0,300))?.[1]||i+1;if(qs[n-1]&&!got[n-1])try{got[n-1]=await moving(x)}catch{}}
+for(const[i,x]of all.entries()){const n=+/data-scene=["']?(\d+)/.exec(x.slice(0,300))?.[1]||i+1;if(qs[n-1]&&!got[n-1])try{const p=place(x);if(first(qs[n-1])&&st.cast.some((r,i)=>r.svg&&r.all&&!p.hit.has(i+1)))continue;got[n-1]=await moving(p.text)}catch{}}
 return got}
 /** Google counts requests, so its models draw up to three scenes in one; Claude's answers are shorter, so there it is one. */
-async function aiPics(list,auto){if(!sample){say('picmsg',none);return{n:0}}if(!list.length){say('picmsg','ทุกฉากมีรูปแล้ว');return{n:0}}
-const tell=t=>{say('picmsg',t);if(auto)say('automsg',t)},photo=out&&$('look').value==='photo',size=out&&!photo?3:1;lock(true);let n=0,left=[...list],bad=null;const tries=new Map();
-try{while(left.length&&!halt){const qs=left.slice(0,size);tell(`${AI} กำลังวาดรูป ${n+1}${qs.length>1?`-${n+qs.length}`:''} จาก ${list.length} ${size>1?'ใช้เวลาราว 1-2 นาทีต่อรอบ':''}`);const got=await draws(qs);
+async function aiPics(list,auto,also){if(!sample){say('picmsg',none);return{n:0}}if(!list.length){say('picmsg','ทุกฉากมีรูปแล้ว');return{n:0}}
+const tell=t=>{say('picmsg',t);if(auto)say('automsg',t);if(also)say(also,t)},photo=out&&$('look').value==='photo',size=out&&!photo?3:1;lock(true);let n=0,left=[...list],bad=null;const tries=new Map();
+try{if(!photo)await readyCast(tell);while(left.length&&!halt){const qs=left.slice(0,size);tell(`${AI} กำลังวาดรูป ${n+1}${qs.length>1?`-${n+qs.length}`:''} จาก ${list.length} ${size>1?'ใช้เวลาราว 1-2 นาทีต่อรอบ':''}`);const got=await draws(qs,q=>!tries.get(q));
 for(const[i,q]of qs.entries()){if(got[i]&&st.scenes.includes(q)){await setPic(q,got[i],true);n++}else if(!got[i]){tries.set(q,(tries.get(q)||0)+1)}}
 left=left.filter(q=>st.scenes.includes(q)&&!(qs.includes(q)&&got[qs.indexOf(q)])&&(tries.get(q)||0)<2)}
 if(n<list.length&&!halt)bad={code:'bad'}}catch(e){bad=e}
-say('picmsg',bad?`${err(bad)}${n?` ได้แล้ว ${n} รูป`:''}`:`ได้รูปใหม่ ${n} รูป ถ้ายังไม่ถูกใจ พิมพ์แบบที่อยากได้แล้วกดอีกครั้ง`);lock(false);return{n,bad}}
+tell(bad?`${err(bad)}${n?` ได้แล้ว ${n} รูป`:''}`:`ได้รูปใหม่ ${n} รูป ถ้ายังไม่ถูกใจ พิมพ์แบบที่อยากได้แล้วกดอีกครั้ง`);lock(false);return{n,bad}}
 $('allpics').onclick=()=>aiPics(st.scenes.filter(q=>!q.pic));
 $('write').onclick=write;
 $('all').onclick=async()=>{abort=new AbortController();lock(true);$('stop').hidden=false;let n=0,bad='';for(let i=0;i<st.plan.length;i++){const p=st.plan[i];if(p.done){n++;continue}say('planmsg',`กำลังเขียนวันที่ ${i+1} จาก ${st.plan.length}`);try{p.done=await ask(p.kind,{topic:p.topic},abort.signal);n++;days();lock(true);keep()}catch(e){bad=abort.signal.aborted?'หยุดแล้ว':err(e);break}}$('stop').hidden=true;lock(false);say('planmsg',bad?`${bad} เขียนเสร็จ ${n} วัน กดอีกครั้งเพื่อทำต่อ`:'เขียนครบ 7 วันแล้ว กดเปิดเพื่อดูแต่ละวัน')};
@@ -718,6 +795,8 @@ $('spare').onclick=()=>{st.voice=HERS.includes(st.voice)||!Voice.voices.includes
 async function play(){if(busy)return;if(playing){playing=0;quiet();names(0);still();return}wait(true);try{await prepare()}catch(e){console.error(e);wait(false);say('vmsg',cloud()?vErr(e):voiceErr);return}wait(false);sound(false);names(1);run(()=>{quiet();names(0);still()})}
 $('play').onclick=$('hear').onclick=play;
 for(const f of['voice','rate','fixes'])$(f).oninput=e=>{st[f]=e.target.value;if(f==='voice')st.asked=undefined;still();keep()};
+for(const f of['tone','air']){$(f).oninput=e=>{st[f]=+e.target.value;toneSay();keep()};$(f).onchange=tryTone}
+$('mood').oninput=e=>{st.mood=e.target.value;st.asked=undefined;keep();say('vmsg','เปลี่ยนอารมณ์แล้ว กดฟังเสียงพากย์จะสร้างเสียงใหม่ ใช้โควตา 1 ครั้ง')};
 const TYPES=['video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.4D401F','video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
 let halt=false;
 async function make(){if(busy)return false;const T=window.MediaRecorder&&cv.captureStream&&TYPES.find(t=>MediaRecorder.isTypeSupported(t));$('out').hidden=false;$('vbox').hidden=$('save').hidden=true;if(!T){say('outmsg','เบราว์เซอร์นี้สร้างวิดีโอไม่ได้ ลองเปิดใน Chrome');return false}
@@ -732,7 +811,7 @@ $('make').onclick=()=>make().catch(()=>{});
 /* ---------- the whole clip in one press ---------- */
 async function auto(rest){if(!sample){say('automsg',none);return}if(busy||drawing)return;actx??=new AudioContext();actx.resume();halt=false;abort=new AbortController();$('halt').hidden=false;$('more').hidden=true;const notes=[],step=(n,t)=>say('automsg',`ขั้น ${n} จาก 4: ${t}`);let left=true;
 if(st.asked){st.voice=st.asked;st.asked=undefined;$('voice').value=st.voice}
-try{if(!rest){step(1,`${AI} กำลังเขียนเรื่อง`);if(!await write()){say('automsg',halt?'หยุดแล้ว':$('msg').textContent);left=false;return}}
+try{if(!rest){lock(true);try{await readyCast(t=>step(1,t))}catch(e){if(!halt)notes.push(`ออกแบบตัวละครไม่สำเร็จ (${err(e)})`)}lock(false);if(halt)return;step(1,`${AI} กำลังเขียนเรื่อง`);if(!await write()){say('automsg',halt?'หยุดแล้ว':$('msg').textContent);left=false;return}}
 if(halt)return;const need=st.scenes.filter(q=>!q.pic);if(need.length){step(2,'กำลังวาดรูป');const r=await aiPics(need,true);if(r.bad)notes.push(`วาดได้ ${r.n} จาก ${need.length} รูป (${err(r.bad)}) ฉากที่เหลือใช้ภาพประจำแอปไปก่อน`)}
 if(halt)return;step(3,'กำลังพากย์เสียง');lock(true);
 let ok;const film=async()=>{const w=setInterval(()=>{if(busy&&/บันทึก/.test($('outmsg').textContent))step(4,$('outmsg').textContent)},400);try{return await make()}finally{clearInterval(w)}};
@@ -746,11 +825,12 @@ $('auto').onclick=()=>auto(false);$('more').onclick=()=>auto(true);
 $('halt').onclick=()=>{halt=true;abort?.abort();playing=0;if(busy)rec1?.();say('automsg','กำลังหยุด…')};
 $('save').onclick=async()=>{try{await downloads.save({filename:`clip-0percent-${st.kind}.${file.ext}`,data:file.blob});say('outmsg','ส่งไฟล์ให้เครื่องแล้ว')}catch(e){say('outmsg',e?.code==='declined'?'ยังไม่ได้บันทึก กดอีกครั้งได้':e?.code==='host_unavailable'?'แอปนี้บันทึกไฟล์ไม่ได้ เปิดหน้านี้ใน Chrome แล้วลองใหม่':'บันทึกไฟล์ไม่ได้ เปิดหน้านี้ในเบราว์เซอร์แล้วลองใหม่')}};
 /* ---------- moving the work, pictures included, to another copy of this page ---------- */
-const worded=x=>typeof x==='string'?x:'';
+const worded=x=>typeof x==='string'?x:'',near=(x,m)=>Math.max(-m,Math.min(m,Math.round(+x)||0));
 const cleanScenes=a=>(Array.isArray(a)?a:[]).filter(q=>q&&typeof q==='object').slice(0,40).map(q=>({...s(Math.min(30,Math.max(2,+q.sec||5)),worded(q.say),worded(q.screen),Object.hasOwn(ART,q.art)?q.art:'plate'),want:worded(q.want),...(/^[a-z0-9]{6,30}$/.test(q.pic)?{pic:q.pic,ai:!!q.ai}:{}),...(/^[a-z0-9]{6,30}$/.test(q.rec)?{rec:q.rec,recFor:worded(q.recFor),fx:Object.hasOwn(Mine.EFFECTS,q.fx)?q.fx:'bright'}:{})}));
+const cleanCast=a=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').slice(0,3).map(r=>({kind:r.kind==='thing'?'thing':'who',name:worded(r.name).slice(0,40),look:worded(r.look).slice(0,400),auto:!!r.auto,all:r.all!==false,...(/^[a-z0-9]{6,30}$/.test(r.pic)?{pic:r.pic}:{}),...(/^<svg[\s\S]{20,60000}$/.test(r.svg)?{svg:r.svg}:{})}));
 const asURL=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)});
 $('pack').onclick=async()=>{if(!downloads){say('workmsg','หน้านี้บันทึกไฟล์ไม่ได้ อัปเดตแอป Claude แล้วลองใหม่');return}
-$('pack').disabled=true;say('workmsg','กำลังรวมงานและรูป…');try{keep();const pics={};let gone=0;for(const k of new Set([st.scenes,...st.plan.map(p=>p.done?.scenes||[])].flat().map(q=>q.pic).filter(Boolean))){let b=null;try{b=await idb('readonly',o=>o.get(k))}catch{}if(!b&&imgs.get(k)?.text)b=new Blob([imgs.get(k).text],{type:'image/svg+xml'});if(!b&&imgs.has(k)){const m=imgs.get(k),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}if(b)pics[k]=await asURL(b);else gone++}
+$('pack').disabled=true;say('workmsg','กำลังรวมงานและรูป…');try{keep();const pics={};let gone=0;for(const k of new Set([st.scenes,st.cast,...st.plan.map(p=>p.done?.scenes||[])].flat().map(q=>q.pic).filter(Boolean))){let b=null;try{b=await idb('readonly',o=>o.get(k))}catch{}if(!b&&imgs.get(k)?.text)b=new Blob([imgs.get(k).text],{type:'image/svg+xml'});if(!b&&imgs.has(k)){const m=imgs.get(k),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}if(b)pics[k]=await asURL(b);else gone++}
 const voices={};for(const k of new Set([st.scenes,...st.plan.map(p=>p.done?.scenes||[])].flat().map(q=>q.rec).filter(Boolean))){const a=await rawOf(k);if(a)voices[k]=await asURL(new Blob([Int16Array.from(a,v=>Math.max(-1,Math.min(1,v))*32767)]))}
 const n=Object.keys(pics).length;await downloads.save({filename:'clip-0percent-work.json',data:new Blob([JSON.stringify({app:'zero-clip',v:1,st,pics,voices})],{type:'application/json'})});
 say('workmsg',`เก็บไฟล์ clip-0percent-work.json แล้ว มีรูป ${n} รูป${gone?` หาไม่เจอ ${gone} รูป`:''}`)}
@@ -760,20 +840,20 @@ $('work').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 if(o?.app!=='zero-clip'||!valid(o.st)||!Object.hasOwn(KINDS,o.st.kind)){say('workmsg','ไฟล์นี้ไม่ใช่ไฟล์งานจากโรงงานคลิป เลือกไฟล์ clip-0percent-work.json');return}
 say('workmsg','กำลังเปิดงาน…');const x=o.st,scn=cleanScenes(x.scenes),plan=x.plan.filter(p=>p&&Object.hasOwn(KINDS,p.kind)).slice(0,31).map(p=>({kind:p.kind,topic:worded(p.topic),...(p.done?{done:{scenes:cleanScenes(p.done.scenes),caption:worded(p.done.caption)}}:{})}));
 if(!scn.length){say('workmsg','ไฟล์งานนี้ไม่มีฉาก');return}
-let kept=true;const shown=()=>new Set([scn,...plan.map(p=>p.done?.scenes||[])].flat().map(q=>q.pic).filter(k=>imgs.has(k))).size;for(const q of[scn,...plan.map(p=>p.done?.scenes||[])].flat()){if(!q.pic||imgs.has(q.pic))continue;const u=o.pics?.[q.pic];if(!/^data:image\/(jpeg|png|webp|svg\+xml);base64,/.test(u))continue;try{const a=atob(u.slice(u.indexOf(',')+1)),b=new Blob([Uint8Array.from(a,c=>c.charCodeAt(0))],{type:u.slice(5,u.indexOf(';'))});imgs.set(q.pic,await openPic(b));try{await idb('readwrite',o=>o.put(b,q.pic))}catch{kept=false}}catch{}}
+let kept=true;const shown=()=>new Set([scn,...plan.map(p=>p.done?.scenes||[])].flat().map(q=>q.pic).filter(k=>imgs.has(k))).size;const cast=cleanCast(x.cast);for(const q of[scn,cast,...plan.map(p=>p.done?.scenes||[])].flat()){if(!q.pic||imgs.has(q.pic))continue;const u=o.pics?.[q.pic];if(!/^data:image\/(jpeg|png|webp|svg\+xml);base64,/.test(u))continue;try{const a=atob(u.slice(u.indexOf(',')+1)),b=new Blob([Uint8Array.from(a,c=>c.charCodeAt(0))],{type:u.slice(5,u.indexOf(';'))});imgs.set(q.pic,await openPic(b));try{await idb('readwrite',o=>o.put(b,q.pic))}catch{kept=false}}catch{}}
 for(const q of[scn,...plan.map(p=>p.done?.scenes||[])].flat()){if(!q.rec||recs.has(q.rec))continue;const u=String(o.voices?.[q.rec]||''),j=u.indexOf(';base64,');if(j<0)continue;try{const b=Uint8Array.from(atob(u.slice(j+8)),c=>c.charCodeAt(0)),v=new Int16Array(b.buffer,0,b.length>>1);recs.set(q.rec,Float32Array.from(v,n=>n/32767));await idb('readwrite',o=>o.put(v,'me:'+q.rec)).catch(()=>{kept=false})}catch{}}
 keep();past.push(JSON.stringify(st));if(past.length>20)past.shift();
-st={...st,asked:undefined,kind:x.kind,d:{...st.d,...Object.fromEntries(FIELDS.map(k=>[k,worded(x.d[k])])),joined:!!x.d.joined},scenes:scn,caption:worded(x.caption),subs:!!x.subs,voice:worded(x.voice),rate:['0.9','1','1.12'].includes(x.rate)?x.rate:'1',fixes:worded(x.fixes),plan,day:plan[x.day]?.done?x.day:null};fitVoice();
+st={...st,asked:undefined,kind:x.kind,d:{...st.d,...Object.fromEntries(FIELDS.map(k=>[k,worded(x.d[k])])),joined:!!x.d.joined},scenes:scn,caption:worded(x.caption),subs:!!x.subs,voice:worded(x.voice),rate:['0.9','1','1.12'].includes(x.rate)?x.rate:'1',fixes:worded(x.fixes),mood:out?.MOODS[x.mood]?x.mood:'',tone:near(x.tone,5),air:near(x.air,2),cast,plan,day:plan[x.day]?.done?x.day:null};fitVoice();
 done('เปิดไฟล์งานแล้ว กดย้อนกลับได้ถ้าอยากได้งานเดิมคืน');say('workmsg',`เปิดงานแล้ว ได้รูป ${shown()} รูป${kept?'':' แต่เก็บรูปและเสียงไว้เปิดครั้งหน้าไม่ได้'}`)};
 /* ---------- start ---------- */
 function start(x){let o=x?.st;if(!valid(o))try{o=JSON.parse(localStorage.getItem(key))}catch{}const had=valid(o);if(had)st={...st,...o};fitVoice(had);fill();lock(false);setTimeout(tidy,3000);document.fonts.load('700 40px Kanit','กA').then(still,()=>{});document.fonts.ready.then(still)}
 /** Each version has its own voices: keep the same kind of voice when the work moves between them. */
 function fitVoice(keepSpare){const v=st.voice,her=HERS.includes(v);if(v==='none'||keepSpare&&window.Voice?.voices.includes(v))return;if(out){if(!Object.hasOwn(out.VOICES,v))st.voice=her?'g:Sulafat':'g:Achird'}else if(!['female','male','low'].includes(v))st.voice=v.startsWith('g:')&&!her?'male':'female'}
-if(out){$('gbox').hidden=$('lookbox').hidden=false;out.hooks.wait=s=>{for(const i of['automsg','picmsg','msg'])if(drawing)say(i,`Google ให้ใช้ได้จำกัดต่อนาที รอ ${s} วินาทีแล้วจะทำต่อเอง`)};$('look').value=out.look;$('look').onchange=e=>{out.look=e.target.value};if(!window.Voice)$('voice').querySelectorAll('option:not([value=none])').forEach(x=>x.remove());else $('voice').querySelectorAll('option:not([value=none])').forEach(x=>{if(!Voice.voices.includes(x.value))x.remove();x.textContent='เสียงสำรอง ไม่จำกัด '+x.textContent});$('voice').prepend(...Object.entries(out.VOICES).map(([v,n])=>new Option(n,v)));$('write').textContent='ให้ Gemini เขียนบทและแคปชัน';$('replan').textContent='ให้ Gemini คิดหัวข้อใหม่';
+if(out){$('gbox').hidden=$('lookbox').hidden=false;out.hooks.wait=s=>{for(const i of['automsg','picmsg','msg'])if(drawing)say(i,`Google ให้ใช้ได้จำกัดต่อนาที รอ ${s} วินาทีแล้วจะทำต่อเอง`)};$('look').value=out.look;$('look').onchange=e=>{out.look=e.target.value};if(!window.Voice)$('voice').querySelectorAll('option:not([value=none])').forEach(x=>x.remove());else $('voice').querySelectorAll('option:not([value=none])').forEach(x=>{if(!Voice.voices.includes(x.value))x.remove();x.textContent='เสียงสำรอง ไม่จำกัด '+x.textContent});$('moodbox').hidden=false;$('mood').append(...Object.entries(out.MOODS).map(([v,n])=>new Option(n[0],v)));$('voice').prepend(...Object.entries(out.VOICES).map(([v,n])=>new Option(n,v)));$('write').textContent='ให้ Gemini เขียนบทและแคปชัน';$('replan').textContent='ให้ Gemini คิดหัวข้อใหม่';
 const keyed=m=>{sample=out.key?out.sample:null;$('gmsg').textContent=m;$('vmsg').textContent=out.key?`เสียงจาก Gemini มีโควตาฟรีราว 10 ครั้งต่อวัน วันนี้ใช้ไป ${out.used()} ครั้ง แก้บทให้เสร็จก่อนค่อยกดฟัง`:'ใส่ Gemini API key ก่อน จึงจะมีเสียงพากย์';lock(false)};
 $('gsave').onclick=()=>{const v=$('gkey').value.trim();if(!v){keyed('วางคีย์ในช่องก่อน');return}out.setKey(v);$('gkey').value='';keyed('บันทึกในเครื่องนี้แล้ว')};$('gdel').onclick=()=>{out.setKey('');keyed('ลบคีย์แล้ว')};
 downloads=out.downloads;keyed(out.key?'มีคีย์ในเครื่องนี้แล้ว':'เขียนบท วาดรูป และพากย์เสียงด้วยโควตาฟรีได้ คีย์เก็บในเครื่องนี้และส่งให้ Google เท่านั้น')}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st}));hot?.ready?hot.ready(start):start(hot?.data);
-const use=window.claude?.use;if(use){use('sample').then(x=>{sample=x;lock(false);if(!x)say('planmsg',none)});use('downloads').then(x=>{downloads=x;if(x&&file)$('save').hidden=false})}else if(!out)say('planmsg',none);
+const use=window.claude?.use;if(use){use('sample').then(async x=>{sample=x;try{sees=!!(await x?.limits?.())?.images}catch{}castUI();lock(false);if(!x)say('planmsg',none)});use('downloads').then(x=>{downloads=x;if(x&&file)$('save').hidden=false})}else if(!out)say('planmsg',none);
 }
 </script></body></html>
